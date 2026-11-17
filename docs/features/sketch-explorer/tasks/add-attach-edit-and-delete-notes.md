@@ -27,7 +27,9 @@ Make the explorer write notes: `a` on a folder asks for a file name and creates 
 ## Acceptance criteria
 
 - [x] `a` on `src/composables/` and typing `useOrbit.ts` creates `src/composables/useOrbit.ts.sketch.md`, shows a `+` ghost node, and opens it in the editor.
-- [x] `A` on an existing file creates its note and shows `~`, and on a node that already has a note, `a` or `A` opens it instead.
-- [x] `e` opens the note in `$EDITOR`, or in the parent nvim when `$NVIM` is set, and the tree and preview reload afterwards.
+- [x] `A` on an existing file creates its note and shows `~`.
+- [x] `a` or `A` on a node that already has a note opens that note.
+- [x] `e` opens the note in `$EDITOR`, or in the parent nvim when `$NVIM` is set.
+- [x] The tree and preview reload after the editor closes.
 - [x] `d` asks before deleting a note, and the node goes back to plain or disappears.
 - [x] `esc` cancels a name prompt without creating anything.

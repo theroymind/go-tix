@@ -15,6 +15,9 @@ func TestCheck(t *testing.T) {
 		Links: []string{"combat-loop", "tasks.base"},
 	}
 	targets := map[string]bool{"combat-loop": true, "tasks.base": true, "wait-counter": true}
+	wording := backend.WordingRules{
+		MinCriteria: 3, MaxCriteria: 4, MaxCriterionWords: 6, BannedWords: []string{"should", "etc", "as needed"},
+	}
 	withChange := func(change func(note *backend.LintNote)) backend.LintNote {
 		note := clean
 		change(&note)
@@ -46,6 +49,32 @@ func TestCheck(t *testing.T) {
 		{"Findings come section, template, summary, link", withChange(func(note *backend.LintNote) {
 			note.Headings, note.TemplateSections, note.Summary, note.Links = nil, []string{"Files"}, "", []string{"gone"}
 		}), []string{lint.RuleSection, lint.RuleTemplate, lint.RuleSummary, lint.RuleLink}, nil},
+		{"Wording rules unset check nothing", withChange(func(note *backend.LintNote) {
+			note.Description, note.Criteria = "It should work properly.", []string{"one two three four five six seven"}
+		}), nil, nil},
+		{"Criteria within the rules are clean", withChange(func(note *backend.LintNote) {
+			note.Wording = wording
+			note.Criteria = []string{"The counter starts at zero.", "`tix lint` names the note.", "Hand check: The map shows."}
+		}), nil, nil},
+		{"Too few criteria are named", withChange(func(note *backend.LintNote) {
+			note.Wording, note.Criteria = wording, []string{"The counter starts at zero."}
+		}), []string{lint.RuleCriteria}, []string{"holds 1 criteria, expected at least 3"}},
+		{"Too many criteria are named", withChange(func(note *backend.LintNote) {
+			note.Wording, note.Criteria = wording, []string{"A.", "B.", "C.", "D.", "E."}
+		}), []string{lint.RuleCriteria}, []string{"holds 5 criteria, expected at most 4"}},
+		{"A criterion over the word limit is named", withChange(func(note *backend.LintNote) {
+			note.Wording, note.Criteria = wording, []string{"A.", "B.", "one two three four five six seven"}
+		}), []string{lint.RuleLength}, []string{"criterion 3 runs 7 words, expected at most 6"}},
+		{"Banned words are named whole, in any case, in the description then each criterion", withChange(func(note *backend.LintNote) {
+			note.Wording = wording
+			note.Description = "Retry As Needed. Shoulder the load."
+			note.Criteria = []string{"A.", "It should, etc.", "C."}
+		}), []string{lint.RuleWord, lint.RuleWord, lint.RuleWord},
+			[]string{`the description uses "as needed"`, `criterion 2 uses "should"`, `criterion 2 uses "etc"`}},
+		{"A banned word inside a code span doesn't count", withChange(func(note *backend.LintNote) {
+			note.Wording, note.Description = wording, "Rename `should` to `must`."
+			note.Criteria = []string{"A.", "B.", "C."}
+		}), nil, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

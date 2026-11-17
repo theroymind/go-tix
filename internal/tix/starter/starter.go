@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
 	"github.com/theroymind/go-tix/internal/tix/backend"
@@ -37,14 +38,24 @@ const (
 	propertyScope          = "scope"
 	propertyReview         = "review"
 	templateExtension      = ".md"
+	taskMinCriteria        = 3
+	taskMaxCriteria        = 7
+	taskMaxCriterionWords  = 20
 )
+
+// taskBannedWords are words that leave a task's reader to guess what is meant, so tix lint flags them.
+var taskBannedWords = []string{
+	"should", "properly", "correctly", "appropriate", "appropriately", "robust", "various", "etc", "as needed",
+	"if possible",
+}
 
 // ErrTemplateExists reports a template file already in the vault, which tix init won't overwrite.
 var ErrTemplateExists = errors.New("already exists")
 
 // Profile returns the default vault profile rooted at root: features and tasks as tickets, ideas as docs, each
 // started from its template. Each feature gets a directory under features/ with its tasks in a tasks/ directory
-// inside it, a task with no feature goes under features/uncategorized/, and ideas go in ideas/.
+// inside it, a task with no feature goes under features/uncategorized/, and ideas go in ideas/. Tasks carry wording
+// rules: three to seven criteria of at most twenty words each, and no vague words.
 func Profile(root string) backend.Profile {
 	statuses := map[string]ticket.Status{
 		noteStatusDraft:      ticket.StatusDraft,
@@ -81,6 +92,14 @@ func Profile(root string) backend.Profile {
 		RequiredSections: map[string][]string{
 			featureNoteType: {backend.DefaultDescriptionHeading, backend.DefaultCriteriaHeading},
 			taskNoteType:    {backend.DefaultDescriptionHeading, filesHeading, backend.DefaultCriteriaHeading},
+		},
+		Wording: map[string]backend.WordingRules{
+			taskNoteType: {
+				MinCriteria:       taskMinCriteria,
+				MaxCriteria:       taskMaxCriteria,
+				MaxCriterionWords: taskMaxCriterionWords,
+				BannedWords:       slices.Clone(taskBannedWords),
+			},
 		},
 	}
 }

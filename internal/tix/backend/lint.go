@@ -14,6 +14,11 @@ type LintNote struct {
 	// TemplateSections are the required headings whose text is still, word for word, the text under the same
 	// heading in the template the note's type starts from.
 	TemplateSections []string
+	// Description is the text under the profile's description heading, and Criteria the text of each criterion,
+	// which the Wording rules for the note's type check.
+	Description string
+	Criteria    []string
+	Wording     WordingRules
 }
 
 // LintReader is implemented by a backend whose notes tix lint can check.

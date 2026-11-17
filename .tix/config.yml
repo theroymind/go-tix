@@ -47,3 +47,9 @@ vault:
       - Description
       - Files
       - Acceptance criteria
+  wording:
+    task:
+      min_criteria: 3
+      max_criteria: 7
+      max_criterion_words: 20
+      banned_words: [should, properly, correctly, appropriate, appropriately, robust, various, etc, as needed, if possible]

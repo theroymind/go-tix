@@ -27,7 +27,9 @@ Add what makes `ls` useful to an agent: each note is `+` when its target is miss
 
 ## Acceptance criteria
 
-- [x] `ls` shows `+` for a note whose target is missing and `~` for one whose target exists, and the same per item.
+- [x] `ls` shows `+` for a note whose target is missing and `~` for one whose target exists.
+- [x] `ls` marks each item with `+` or `~` the same way.
 - [x] `sketch questions --json` lists each open question with its note, line number and text, and leaves out answered ones.
-- [x] Inside a tix repo, a note whose `feature:` isn't a ticket is flagged in `ls`, and the other notes still list.
+- [x] Inside a tix repo, `ls` flags a note whose `feature:` isn't a ticket.
+- [x] `ls` still lists the other notes when one is flagged.
 - [x] Outside a tix repo, any `feature:` value is accepted.

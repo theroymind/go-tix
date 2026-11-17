@@ -29,7 +29,8 @@ Add Bubble Tea, Lip Gloss and Bubbles, and make bare `sketch` open the explorer.
 ## Acceptance criteria
 
 - [x] `sketch` in sketch-trial opens the tree with `node_modules` and `dist` hidden.
-- [x] A note for a missing file shows as a `+` ghost node in its folder, and a note for an existing file shows as `~` on that file.
+- [x] A note for a missing file shows as a `+` ghost node in its folder.
+- [x] A note for an existing file shows as `~` on that file.
 - [x] `j`/`k`, the arrow keys, `enter` and `h`/`l` move, expand and collapse, and `q` quits.
 - [x] The preview pane shows the selected node's note, or the file's first lines when it has none.
 - [x] `n` shows only notes and the folders above them, and pressing it again restores the tree with the cursor kept.

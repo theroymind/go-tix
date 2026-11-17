@@ -152,3 +152,45 @@ func TestLintNamesRequiredSectionsStillHoldingTheTemplate(t *testing.T) {
 		})
 	}
 }
+
+func TestLintChecksTheStarterTaskWording(t *testing.T) {
+	tests := []struct {
+		name          string
+		arguments     []string
+		expectedLines []string
+	}{
+		{"A task within the wording rules is clean",
+			[]string{"--description", "Draw it.", "--acceptance", "The map shows.", "--acceptance", "The legend shows.",
+				"--acceptance", "Hand check: The colors read well."}, nil},
+		{"A task breaking the wording rules names each rule",
+			[]string{"--description", "Draw it properly.", "--acceptance", "The map should show."}, []string{
+				`draw-the-map.md: criteria: holds 1 criteria, expected at least 3`,
+				`draw-the-map.md: word: the description uses "properly"`,
+				`draw-the-map.md: word: criterion 1 uses "should"`,
+			}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			if exitCode, output := run(t, root, "init", "--prefix", "tx"); exitCode != cli.ExitCodeSuccess {
+				t.Fatalf("init exit code = %d, output %q", exitCode, output)
+			}
+			arguments := append([]string{"add", "--type", "task", "--file", "map.go", "--set", "summary=Draw the map."}, tt.arguments...)
+			if exitCode, output := run(t, root, append(arguments, "Draw the map")...); exitCode != cli.ExitCodeSuccess {
+				t.Fatalf("add exit code = %d, output %q", exitCode, output)
+			}
+
+			_, output := run(t, root, "lint", "draw-the-map")
+
+			var wordingLines []string
+			for line := range strings.Lines(output) {
+				if strings.Contains(line, ": criteria: ") || strings.Contains(line, ": length: ") || strings.Contains(line, ": word: ") {
+					wordingLines = append(wordingLines, strings.TrimPrefix(strings.TrimSuffix(line, "\n"), "docs/features/uncategorized/tasks/"))
+				}
+			}
+			if strings.Join(wordingLines, "\n") != strings.Join(tt.expectedLines, "\n") {
+				t.Errorf("wording findings = %q, expected %q", wordingLines, tt.expectedLines)
+			}
+		})
+	}
+}

@@ -31,6 +31,7 @@ func (store Store) LintNotes() ([]backend.LintNote, error) {
 		if err != nil {
 			return err
 		}
+		description, criteria := store.wordingText(note)
 		notes = append(notes, backend.LintNote{
 			ID:               note.Slug,
 			Type:             noteType,
@@ -40,11 +41,33 @@ func (store Store) LintNotes() ([]backend.LintNote, error) {
 			RequiredSections: store.Profile.RequiredSections[noteType],
 			Links:            store.lintLinks(note, noteType),
 			TemplateSections: unchangedSections(note, templateSections, store.Profile.RequiredSections[noteType]),
+			Description:      description,
+			Criteria:         criteria,
+			Wording:          store.Profile.Wording[noteType],
 		})
 		return nil
 	})
 	slices.SortFunc(notes, func(left, right backend.LintNote) int { return strings.Compare(left.ID, right.ID) })
 	return notes, err
+}
+
+// wordingText returns the text under the profile's description heading and each criterion's text. A note without
+// one of those sections has none of its text.
+func (store Store) wordingText(note *vault.Note) (string, []string) {
+	description := ""
+	for _, heading := range note.Headings() {
+		if heading.Level > titleLevel && heading.Text == store.Profile.DescriptionHeading {
+			description = sectionText(note, heading)
+			break
+		}
+	}
+	var criteria []string
+	if _, boxes, err := criterionBoxes(store.Profile, note); err == nil {
+		for _, box := range boxes {
+			criteria = append(criteria, box.Text)
+		}
+	}
+	return description, criteria
 }
 
 // lintLinks returns the slugs a note's wikilinks name, then those its ticket type's link properties name, once each.

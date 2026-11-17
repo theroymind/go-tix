@@ -51,6 +51,21 @@ type Profile struct {
 	// RequiredSections maps a ticket or doc note type to the headings every note of the type must hold, which tix
 	// lint checks.
 	RequiredSections map[string][]string `yaml:"required_sections,omitempty"`
+	// Wording maps a ticket or doc note type to the wording rules tix lint checks on every note of the type.
+	Wording map[string]WordingRules `yaml:"wording,omitempty"`
+}
+
+// WordingRules are the limits tix lint puts on how a note is written, so that the agent building it reads one
+// meaning from it. A zero or empty rule is not checked.
+type WordingRules struct {
+	// MinCriteria and MaxCriteria bound how many criteria the note holds.
+	MinCriteria int `yaml:"min_criteria,omitempty"`
+	MaxCriteria int `yaml:"max_criteria,omitempty"`
+	// MaxCriterionWords caps the words in one criterion.
+	MaxCriterionWords int `yaml:"max_criterion_words,omitempty"`
+	// BannedWords are the words and phrases, matched whole and in any case, that the note's description and
+	// criteria may not use outside code spans, such as "should" or "as needed".
+	BannedWords []string `yaml:"banned_words,omitempty,flow"`
 }
 
 // TicketMapping is how notes of one type become tickets.
@@ -158,6 +173,35 @@ func (profile Profile) Validate() error {
 			if strings.TrimSpace(heading) == "" {
 				problems.Add(field+fieldSeparator+strconv.Itoa(index), problemEmptyHeading)
 			}
+		}
+	}
+	for _, noteType := range slices.Sorted(maps.Keys(profile.Wording)) {
+		field := profileFieldWording + fieldSeparator + noteType
+		if !profile.IsNoteType(noteType) {
+			problems.Add(field, problemStopTypeUnknown)
+		}
+		problems.AddNested(field, profile.Wording[noteType].Validate())
+	}
+	return problems.Err()
+}
+
+func (rules WordingRules) Validate() error {
+	var problems validation.Errors
+	if rules.MinCriteria < 0 {
+		problems.Add(wordingFieldMinCriteria, problemNegativeLimit)
+	}
+	if rules.MaxCriteria < 0 {
+		problems.Add(wordingFieldMaxCriteria, problemNegativeLimit)
+	}
+	if rules.MaxCriteria > 0 && rules.MinCriteria > rules.MaxCriteria {
+		problems.Add(wordingFieldMaxCriteria, problemMaxBelowMin)
+	}
+	if rules.MaxCriterionWords < 0 {
+		problems.Add(wordingFieldMaxCriterionWords, problemNegativeLimit)
+	}
+	for index, word := range rules.BannedWords {
+		if strings.TrimSpace(word) == "" {
+			problems.Add(wordingFieldBannedWords+fieldSeparator+strconv.Itoa(index), problemEmptyWord)
 		}
 	}
 	return problems.Err()

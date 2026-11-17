@@ -31,7 +31,8 @@ Delete the old sketch, then rebuild its core around notes: `contracts/sketch` ge
 ## Acceptance criteria
 
 - [x] `internal/sketch/{builder,grammar,store,merge,show}`, liner, the old sketch epic's notes and the YAML-helpers idea are gone, and `make check` passes.
-- [x] A note parses into front matter, items (`#fn name rest`) and questions (`?` with an optional `>` answer), and any other line is free text.
+- [x] A note parses into front matter, items (`#fn name rest`), questions and free text.
+- [x] A question line starts with `?`, and an optional `>` line holds its answer.
 - [x] `useOrbit.ts.sketch.md` maps to the target `useOrbit.ts` in the same folder.
 - [x] `sketch ls` prints a table of notes and their targets, and `--json` prints notes that pass `Validate`.
 - [x] `sketch help` documents the note format, so an agent can learn it from the binary.

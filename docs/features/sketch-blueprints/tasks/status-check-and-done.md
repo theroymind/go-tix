@@ -29,5 +29,6 @@ New notes start with `status: draft`, and `y` in the explorer switches the selec
 - [x] A note made with `a` has `status: draft` in its front matter.
 - [x] `y` turns the selected note ready, and pressing it again turns it back to draft.
 - [x] Draft notes show dimmed in the tree, and the header shows the readiness counts.
-- [x] `sketch check --feature X` exits 0 only with every note ready, every question answered and every link resolved, and otherwise lists each problem.
+- [x] `sketch check --feature X` exits 0 only when every note is ready, every question answered and every link resolved.
+- [x] `sketch check --feature X` lists each problem it finds.
 - [x] `sketch done X` deletes exactly the notes linked to X.
