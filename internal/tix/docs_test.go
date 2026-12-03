@@ -150,22 +150,36 @@ func TestDocAdd(t *testing.T) {
 		arguments        []string
 		expectedExitCode cli.ExitCode
 		expectedOutput   string
-		writes           bool
+		writtenLines     []string
 		mentions         []string
 	}{
 		{"A decision is created from its template with status proposed and today's date, and its id printed",
-			[]string{"doc", "add", "--type", "decision", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n", true, nil},
+			[]string{"doc", "add", "--type", "decision", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n",
+			[]string{"type: decision\n", "status: proposed\n", "date: \"" + today + "\"\n"}, nil},
+		{"Each --set pair is written in the same note, a status and a list included",
+			[]string{"doc", "add", "--type", "decision", "--set", "summary=Bosses plan their turns", "--set", "status=accepted",
+				"--set", "tags=[ai, bosses]", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n",
+			[]string{"type: decision\n", "status: accepted\n", "summary: Bosses plan their turns\n", "tags: [ai, bosses]\n"}, nil},
+		{"A --set status the type doesn't list exits 1 and writes nothing",
+			[]string{"doc", "add", "--type", "decision", "--set", "status=bogus", "Bosses plan with GOAP"}, cli.ExitCodeFailure, "", nil,
+			[]string{`"bogus"`, `"proposed", "accepted", "deferred", "superseded"`}},
+		{"A --set of the type property exits 1 and writes nothing",
+			[]string{"doc", "add", "--type", "decision", "--set", "type=idea", "Bosses plan with GOAP"}, cli.ExitCodeFailure, "", nil,
+			[]string{"type"}},
+		{"A --set without a separator is a usage error",
+			[]string{"doc", "add", "--type", "decision", "--set", "summary", "Bosses plan with GOAP"}, cli.ExitCodeUsage, "", nil,
+			[]string{`"summary"`}},
 		{"An existing slug exits 1 and writes nothing",
-			[]string{"doc", "add", "--type", "decision", "Turn order is a wait counter"}, cli.ExitCodeFailure, "", false,
+			[]string{"doc", "add", "--type", "decision", "Turn order is a wait counter"}, cli.ExitCodeFailure, "", nil,
 			[]string{`"turn-order-is-a-wait-counter"`, "is taken by"}},
 		{"A type with no template exits 1 and writes nothing",
-			[]string{"doc", "add", "--type", "idea", "Bosses"}, cli.ExitCodeFailure, "", false, []string{`"idea"`, "has no template"}},
+			[]string{"doc", "add", "--type", "idea", "Bosses"}, cli.ExitCodeFailure, "", nil, []string{`"idea"`, "has no template"}},
 		{"A type outside the profile names the types in it",
-			[]string{"doc", "add", "--type", "task", "Bosses"}, cli.ExitCodeFailure, "", false, []string{`"task"`, `"decision", "idea", "spec"`}},
+			[]string{"doc", "add", "--type", "task", "Bosses"}, cli.ExitCodeFailure, "", nil, []string{`"task"`, `"decision", "idea", "spec"`}},
 		{"The type is required",
-			[]string{"doc", "add", "Bosses"}, cli.ExitCodeUsage, "", false, []string{"--type"}},
+			[]string{"doc", "add", "Bosses"}, cli.ExitCodeUsage, "", nil, []string{"--type"}},
 		{"The title is required",
-			[]string{"doc", "add", "--type", "decision"}, cli.ExitCodeUsage, "", false, []string{"expected doc add --type T TITLE"}},
+			[]string{"doc", "add", "--type", "decision"}, cli.ExitCodeUsage, "", nil, []string{"expected doc add --type T TITLE"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -186,12 +200,12 @@ func TestDocAdd(t *testing.T) {
 				}
 			}
 			path := filepath.Join(root, created)
-			if tt.writes {
+			if tt.writtenLines != nil {
 				text, err := os.ReadFile(path)
 				if err != nil {
 					t.Fatalf("the decision was not written: %v", err)
 				}
-				for _, line := range []string{"type: decision\n", "status: proposed\n", "date: \"" + today + "\"\n"} {
+				for _, line := range tt.writtenLines {
 					if !strings.Contains(string(text), line) {
 						t.Errorf("note lacks %q:\n%s", line, text)
 					}

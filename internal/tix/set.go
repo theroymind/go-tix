@@ -83,19 +83,28 @@ func parsePairs(pairs []string) ([]backend.Change, error) {
 	changes := make([]backend.Change, 0, len(pairs)+1)
 	setsUpdatedAt := false
 	for _, pair := range pairs {
-		key, value, hasSeparator := strings.Cut(pair, pairSeparator)
-		if !hasSeparator || key == "" {
-			return nil, cli.NewUsageError(fmt.Errorf("%w, got %s", ErrExpectedPair, strconv.Quote(pair)))
-		}
-		setsUpdatedAt = setsUpdatedAt || key == ticket.FieldUpdatedAt
-		typed, err := pairValue(key, value)
+		set, err := parsePair(pair)
 		if err != nil {
-			return nil, cli.NewUsageError(err)
+			return nil, err
 		}
-		changes = append(changes, backend.SetField{Field: key, Value: typed})
+		setsUpdatedAt = setsUpdatedAt || set.Field == ticket.FieldUpdatedAt
+		changes = append(changes, set)
 	}
 	if !setsUpdatedAt {
 		changes = append(changes, backend.SetField{Field: ticket.FieldUpdatedAt, Value: timestamp.Format(time.Now())})
 	}
 	return changes, nil
+}
+
+// parsePair turns one KEY=VALUE into a SetField, splitting at the first "=" and typing the value as pairValue does.
+func parsePair(pair string) (backend.SetField, error) {
+	key, value, hasSeparator := strings.Cut(pair, pairSeparator)
+	if !hasSeparator || key == "" {
+		return backend.SetField{}, cli.NewUsageError(fmt.Errorf("%w, got %s", ErrExpectedPair, strconv.Quote(pair)))
+	}
+	typed, err := pairValue(key, value)
+	if err != nil {
+		return backend.SetField{}, cli.NewUsageError(err)
+	}
+	return backend.SetField{Field: key, Value: typed}, nil
 }

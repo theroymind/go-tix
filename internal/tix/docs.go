@@ -25,6 +25,7 @@ var docSpecification = cli.Specification{
 	Options: []cli.Option{
 		{Name: optionJSON, Type: cli.OptionTypeBoolean},
 		{Name: optionType, Type: cli.OptionTypeString},
+		{Name: optionSet, Type: cli.OptionTypeString, IsMultiple: true},
 	},
 	AllowsPositionals: true,
 }
@@ -57,7 +58,8 @@ func runDocs(arguments []string, _ io.Reader, stdout io.Writer) error {
 }
 
 // runDoc dispatches on its first positional: doc show REF prints the doc's text, or the doc as JSON, and
-// doc add --type T TITLE creates one from the type's template and prints its id.
+// doc add --type T [--set KEY=VALUE]... TITLE creates one from the type's template, with each pair set on it, and
+// prints its id.
 func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	parsed, err := cli.Parse(arguments, docSpecification)
 	if err != nil {
@@ -81,7 +83,7 @@ func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		return addDoc(stdout, docType, rest[0])
+		return addDoc(stdout, docType, rest[0], parsed.Strings(optionSet))
 	default:
 		return expectedDocSubcommand(ErrExpectedDocSubcommand, subcommand)
 	}
@@ -116,16 +118,24 @@ func writeDoc(stdout io.Writer, store backend.DocStore, id string, isJSON bool) 
 	return err
 }
 
-func addDoc(stdout io.Writer, docType, title string) error {
+func addDoc(stdout io.Writer, docType, title string, pairs []string) error {
 	title, err := ticket.NormalizeTitle(title)
 	if err != nil {
 		return err
+	}
+	value := backend.Doc{Title: title, Properties: map[string]any{}}
+	for _, pair := range pairs {
+		set, err := parsePair(pair)
+		if err != nil {
+			return err
+		}
+		value.Properties[set.Field] = set.Value
 	}
 	store, err := openDocStore()
 	if err != nil {
 		return err
 	}
-	id, err := store.CreateDoc(docType, backend.Doc{Title: title})
+	id, err := store.CreateDoc(docType, value)
 	if err != nil {
 		return err
 	}

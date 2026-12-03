@@ -27,7 +27,8 @@ type DocStore interface {
 	// ApplyDoc makes every SetField change to the doc or none of them. Other changes fail with ErrUnsupported.
 	ApplyDoc(id string, changes []Change) error
 	// CreateDoc stores a new doc of type under an id the backend assigns from value.Title, ignoring value.ID, and
-	// returns that id. An empty value.Status takes the type's first status, and value.Properties are set on it.
+	// returns that id. An empty value.Status takes the type's first status, and value.Properties are set on it; a
+	// status among them must be one of the type's, and the id, title and type property can't be among them.
 	CreateDoc(docType string, value Doc) (string, error)
 	// Backlinks returns the ids of every note that links to id, tickets, docs and unmapped notes alike, in id order.
 	Backlinks(id string) ([]string, error)

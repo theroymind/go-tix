@@ -38,7 +38,8 @@ commands:
   ac hand                (every unticked hand check, done tickets' too, as ID N TEXT for tick)
   docs ls [--type T] [--status S] [--json]
   doc show REF [--json]
-  doc add --type T TITLE (prints the new id)
+  doc add --type T [--set KEY=VALUE]... TITLE
+                         (prints the new id; --set writes as set does, in the same write)
   backlinks REF [--json]
   context REF [--depth N] [--json]
                          (a card for each note within N hops, default 2, over parents, dependencies, wikilinks

@@ -242,7 +242,10 @@ func (store Store) CreateDoc(docType string, value backend.Doc) (string, error) 
 		}
 	}
 	for _, property := range slices.Sorted(maps.Keys(value.Properties)) {
-		if err := note.SetProperty(property, value.Properties[property]); err != nil {
+		if unheldDocFields[property] || property == store.Profile.TypeProperty {
+			return "", fieldUnsupported(property)
+		}
+		if err := note.SetProperty(property, propertyValue(value.Properties[property])); err != nil {
 			return "", err
 		}
 	}
