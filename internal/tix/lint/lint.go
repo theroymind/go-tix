@@ -1,5 +1,6 @@
 // Package lint provides the checks tix lint runs on a vault's notes: the sections a note's type requires, sections
-// rewritten from their template, a summary, links that resolve, and the wording rules the profile sets for the type.
+// rewritten from their template, a summary, a status the type maps, links that resolve, and the wording rules the
+// profile sets for the type.
 package lint
 
 import (
@@ -16,6 +17,7 @@ const (
 	RuleSection  = "section"
 	RuleTemplate = "template"
 	RuleSummary  = "summary"
+	RuleStatus   = "status"
 	RuleLink     = "link"
 	RuleCriteria = "criteria"
 	RuleLength   = "length"
@@ -26,6 +28,8 @@ const (
 	messageMissingSection  = "missing the section "
 	messageTemplateText    = " still holds the template's text"
 	messageEmptySummary    = "has no summary"
+	messageStatusPrefix    = "status "
+	messageStatusInfix     = " is not one of "
 	messageLinkPrefix      = "[["
 	messageLinkSuffix      = "]] names no note or file in the vault"
 	messageHolds           = "holds "
@@ -38,6 +42,7 @@ const (
 	messageUses            = " uses "
 	codeSpanMarker         = "`"
 	wordSeparator          = " "
+	listSeparator          = ", "
 )
 
 // Finding is one rule a note breaks.
@@ -49,7 +54,8 @@ type Finding struct {
 }
 
 // Check returns every rule the note breaks: each required section it lacks, each section still holding its
-// template's text, an empty summary, each link that names none of targets, then each wording rule, in that order.
+// template's text, an empty summary, a status its type doesn't map, each link that names none of targets, then
+// each wording rule, in that order.
 func Check(note backend.LintNote, targets map[string]bool) []Finding {
 	var findings []Finding
 	for _, heading := range note.RequiredSections {
@@ -62,6 +68,9 @@ func Check(note backend.LintNote, targets map[string]bool) []Finding {
 	}
 	if note.Summary == "" {
 		findings = append(findings, finding(note, RuleSummary, messageEmptySummary))
+	}
+	if len(note.Statuses) > 0 && !slices.Contains(note.Statuses, note.Status) {
+		findings = append(findings, finding(note, RuleStatus, statusMessage(note.Status, note.Statuses)))
 	}
 	for _, link := range note.Links {
 		if !targets[link] {
@@ -137,6 +146,14 @@ func withoutCodeSpans(text string) string {
 		}
 	}
 	return strings.Join(prose, wordSeparator)
+}
+
+func statusMessage(status string, statuses []string) string {
+	quoted := make([]string, len(statuses))
+	for index, name := range statuses {
+		quoted[index] = strconv.Quote(name)
+	}
+	return messageStatusPrefix + strconv.Quote(status) + messageStatusInfix + strings.Join(quoted, listSeparator)
 }
 
 func finding(note backend.LintNote, rule, message string) Finding {

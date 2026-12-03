@@ -45,8 +45,8 @@ commands:
                          (a card for each note within N hops, default 2, over parents, dependencies, wikilinks
                          and backlinks)
   supersede OLD NEW      (marks the OLD doc superseded by NEW)
-  lint (REF... | --all)  (checks each note's required sections, their template text, summary and links; prints
-                         PATH: RULE: MESSAGE for each problem and exits 1 when there is any)
+  lint (REF... | --all)  (checks each note's required sections, their template text, summary, status and links;
+                         prints PATH: RULE: MESSAGE for each problem and exits 1 when there is any)
   gate (REF... | --staged)
                          (lint on the staged ticket and doc notes, or the REFs; for a pre-commit hook)
   help [COMMAND]         (or -h or --help, after a command for its usage alone)

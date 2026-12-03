@@ -42,13 +42,21 @@ func TestCheck(t *testing.T) {
 		}), nil, nil},
 		{"An empty summary is named", withChange(func(note *backend.LintNote) { note.Summary = "" }),
 			[]string{lint.RuleSummary}, []string{"has no summary"}},
+		{"A status the type maps is clean", withChange(func(note *backend.LintNote) {
+			note.Status, note.Statuses = "accepted", []string{"accepted", "proposed"}
+		}), nil, nil},
+		{"A status the type doesn't map is named with the ones it does", withChange(func(note *backend.LintNote) {
+			note.Status, note.Statuses = "superseded", []string{"accepted", "proposed"}
+		}), []string{lint.RuleStatus}, []string{`status "superseded" is not one of "accepted", "proposed"`}},
+		{"A type that lists no statuses takes any", withChange(func(note *backend.LintNote) { note.Status = "anything" }), nil, nil},
 		{"A link to no note is named", withChange(func(note *backend.LintNote) { note.Links = []string{"combat-loop", "turn-order"} }),
 			[]string{lint.RuleLink}, []string{"[[turn-order]] names no note or file in the vault"}},
 		{"A section still holding its template's text is named", withChange(func(note *backend.LintNote) { note.TemplateSections = []string{"Rejected"} }),
 			[]string{lint.RuleTemplate}, []string{`"Rejected" still holds the template's text`}},
-		{"Findings come section, template, summary, link", withChange(func(note *backend.LintNote) {
+		{"Findings come section, template, summary, status, link", withChange(func(note *backend.LintNote) {
 			note.Headings, note.TemplateSections, note.Summary, note.Links = nil, []string{"Files"}, "", []string{"gone"}
-		}), []string{lint.RuleSection, lint.RuleTemplate, lint.RuleSummary, lint.RuleLink}, nil},
+			note.Status, note.Statuses = "", []string{"open"}
+		}), []string{lint.RuleSection, lint.RuleTemplate, lint.RuleSummary, lint.RuleStatus, lint.RuleLink}, nil},
 		{"Wording rules unset check nothing", withChange(func(note *backend.LintNote) {
 			note.Description, note.Criteria = "It should work properly.", []string{"one two three four five six seven"}
 		}), nil, nil},

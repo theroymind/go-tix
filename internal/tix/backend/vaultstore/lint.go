@@ -37,6 +37,8 @@ func (store Store) LintNotes() ([]backend.LintNote, error) {
 			Type:             noteType,
 			Path:             path,
 			Summary:          strings.TrimSpace(propertyText(note.Property(store.Profile.SummaryProperty))),
+			Status:           propertyText(note.Property(statusProperty)),
+			Statuses:         store.noteStatuses(noteType),
 			Headings:         headingTexts(note),
 			RequiredSections: store.Profile.RequiredSections[noteType],
 			Links:            store.lintLinks(note, noteType),
@@ -68,6 +70,15 @@ func (store Store) wordingText(note *vault.Note) (string, []string) {
 		}
 	}
 	return description, criteria
+}
+
+// noteStatuses returns the note statuses noteType maps, sorted: a ticket type's mapped note statuses, or a doc
+// type's statuses.
+func (store Store) noteStatuses(noteType string) []string {
+	if mapping, isTicket := store.Profile.Tickets[noteType]; isTicket {
+		return slices.Sorted(maps.Keys(mapping.Statuses))
+	}
+	return slices.Sorted(slices.Values(store.Profile.Docs[noteType].Statuses))
 }
 
 // lintLinks returns the slugs a note's wikilinks name, then those its ticket type's link properties name, once each.

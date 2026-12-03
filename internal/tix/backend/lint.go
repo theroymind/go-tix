@@ -1,13 +1,17 @@
 package backend
 
 // LintNote is one ticket or doc as tix lint checks it: its id, note type and path relative to the directory holding
-// .tix, its summary, the text of every heading it holds, the headings its type requires, and every slug it names,
-// through wikilinks or link properties such as a parent or dependencies, once each.
+// .tix, its summary, its status and the statuses its type maps, the text of every heading it holds, the headings its
+// type requires, and every slug it names, through wikilinks or link properties such as a parent or dependencies,
+// once each.
 type LintNote struct {
-	ID               string
-	Type             string
-	Path             string
-	Summary          string
+	ID      string
+	Type    string
+	Path    string
+	Summary string
+	Status  string
+	// Statuses are the note statuses the note's type maps, sorted; empty when the type accepts any status.
+	Statuses         []string
 	Headings         []string
 	RequiredSections []string
 	Links            []string
