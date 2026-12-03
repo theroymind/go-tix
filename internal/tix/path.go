@@ -10,8 +10,8 @@ import (
 
 var pathSpecification = cli.Specification{AllowsPositionals: true}
 
-// runPath prints the absolute path of the file holding the ticket REF names, for another app, such as sketch, to
-// find what sits beside it.
+// runPath prints the absolute path of the file holding the ticket or doc REF names, for another app, such as sketch,
+// to find what sits beside it.
 func runPath(arguments []string, _ io.Reader, stdout io.Writer) error {
 	parsed, err := cli.Parse(arguments, pathSpecification)
 	if err != nil {
@@ -28,7 +28,7 @@ func runPath(arguments []string, _ io.Reader, stdout io.Writer) error {
 	if !hasPaths {
 		return fmt.Errorf("path %w", backend.ErrUnsupported)
 	}
-	id, err := store.Resolve(parsed.Positionals[0])
+	id, _, err := resolveEither(store, parsed.Positionals[0])
 	if err != nil {
 		return err
 	}

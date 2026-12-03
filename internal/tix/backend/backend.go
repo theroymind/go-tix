@@ -22,10 +22,10 @@ type TextReader interface {
 	ReadText(id string) ([]byte, error)
 }
 
-// NotePather is implemented by a backend whose tickets each live in one file, for tix path to print, so another
-// app can find what sits beside a ticket's note without reading the backend's layout itself.
+// NotePather is implemented by a backend whose tickets and docs each live in one file, for tix path to print, so
+// another app can find what sits beside a note without reading the backend's layout itself.
 type NotePather interface {
-	// NotePath returns the absolute path of the file that holds the ticket.
+	// NotePath returns the absolute path of the file that holds the ticket or doc.
 	NotePath(id string) (string, error)
 }
 

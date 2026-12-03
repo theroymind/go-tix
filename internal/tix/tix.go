@@ -14,7 +14,7 @@ commands:
   show REF [--with-parent] [--json]
                          (the ticket's own text with its criteria numbered, or a doc when no ticket matches;
                          --with-parent follows it with its parent's)
-  path REF               (the absolute path of the file holding the ticket)
+  path REF               (the absolute path of the file holding the ticket or doc)
   ls [--status S] [--type T] [--tag T] [--parent REF] [--all] [--json]
                          (a table of ID, TYPE, STATUS, PRIORITY when any ticket has one, each of the vault's
                          list_properties, then TITLE; each child indented under its parent; list is an alias)

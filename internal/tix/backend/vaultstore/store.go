@@ -144,9 +144,16 @@ func (store Store) ticketNote(id string) (ticketNote, error) {
 	return found, nil
 }
 
-// NotePath returns the absolute path of the ticket's note.
+// NotePath returns the absolute path of the ticket's or doc's note.
 func (store Store) NotePath(id string) (string, error) {
 	found, err := store.ticketNote(id)
+	if errors.Is(err, backend.ErrNoMatch) {
+		doc, docErr := store.docNote(id)
+		if docErr != nil {
+			return "", docErr
+		}
+		return filepath.Abs(doc.note.Path)
+	}
 	if err != nil {
 		return "", err
 	}

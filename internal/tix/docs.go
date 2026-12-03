@@ -189,6 +189,8 @@ func resolveEither(store backend.Backend, reference string) (string, bool, error
 	case ticketErr == nil || errors.Is(ticketErr, backend.ErrNoMatch) && !errors.Is(docErr, backend.ErrNoMatch):
 		// One ticket beside several docs, or no ticket and several docs: the doc side's error says why.
 		return "", false, docErr
+	case errors.Is(ticketErr, backend.ErrNoMatch):
+		return "", false, backend.NoNoteMatch(reference)
 	default:
 		return "", false, ticketErr
 	}

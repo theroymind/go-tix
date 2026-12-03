@@ -38,14 +38,21 @@ func NoMatch(reference string) error {
 
 // NoDocMatch reports a reference that names no doc. It is an ErrNoMatch to errors.Is, worded for docs.
 func NoDocMatch(reference string) error {
-	return noDocMatch{reference: reference}
+	return wordedNoMatch{noun: "doc", reference: reference}
 }
 
-type noDocMatch struct{ reference string }
+// NoNoteMatch reports a reference that names neither a ticket nor a doc. It is an ErrNoMatch to errors.Is.
+func NoNoteMatch(reference string) error {
+	return wordedNoMatch{noun: "ticket or doc", reference: reference}
+}
 
-func (err noDocMatch) Error() string { return "no doc matches " + strconv.Quote(err.reference) }
+type wordedNoMatch struct{ noun, reference string }
 
-func (noDocMatch) Is(target error) bool { return target == ErrNoMatch }
+func (err wordedNoMatch) Error() string {
+	return "no " + err.noun + " matches " + strconv.Quote(err.reference)
+}
+
+func (wordedNoMatch) Is(target error) bool { return target == ErrNoMatch }
 
 func Ambiguous(reference string, matches []string) error {
 	return fmt.Errorf("%s %w: %s", strconv.Quote(reference), ErrAmbiguous, strings.Join(matches, matchSeparator))

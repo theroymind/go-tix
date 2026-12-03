@@ -36,7 +36,7 @@ func TestSetOnADoc(t *testing.T) {
 			[2]string{}, []string{`"enemy"`, "ambiguous", "enemy-ai"}},
 		{"A reference matching neither a ticket nor a doc has no match",
 			[]string{"set", "nothing", "status=accepted"}, cli.ExitCodeFailure,
-			[2]string{}, []string{"no ticket matches", `"nothing"`}},
+			[2]string{}, []string{`no ticket or doc matches "nothing"`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

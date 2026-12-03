@@ -140,7 +140,7 @@ func TestShowFallsThroughToDocs(t *testing.T) {
 		{"A prefix of both a ticket and a doc is ambiguous",
 			[]string{"show", "enemy"}, cli.ExitCodeFailure, "", []string{`"enemy"`, "ambiguous", "enemy-ai"}},
 		{"A reference matching neither a ticket nor a doc has no match",
-			[]string{"show", "nothing"}, cli.ExitCodeFailure, "", []string{"no ticket matches", `"nothing"`}},
+			[]string{"show", "nothing"}, cli.ExitCodeFailure, "", []string{`no ticket or doc matches "nothing"`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
