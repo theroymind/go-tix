@@ -180,9 +180,11 @@ func docStatusOf(found docNote, value any) (string, error) {
 
 // CreateDoc writes a new note of type and returns its slug, the slug of value.Title. The note starts from the type's
 // template with {{title}} and {{date}} filled in, goes in the directory holding most notes of the type, and takes
-// value.Status, or the type's first status, and value.Properties. Nothing is written when the slug is taken by a
-// ticket, a doc or a file, or when the type has no template.
-func (store Store) CreateDoc(docType string, value backend.Doc) (string, error) {
+// value.Status, or the type's first status, and value.Properties. A non-empty description replaces the text under
+// the profile's description heading, or under the first H1 when the template has no such heading. Nothing is
+// written when the slug is taken by a ticket, a doc or a file, when the type has no template, or when a description
+// is given and the template has neither heading to hold it.
+func (store Store) CreateDoc(docType string, value backend.Doc, description string) (string, error) {
 	mapping, isDoc := store.Profile.Docs[docType]
 	if !isDoc {
 		return "", unknownType(docType, slices.Sorted(maps.Keys(store.Profile.Docs)))
@@ -249,6 +251,11 @@ func (store Store) CreateDoc(docType string, value backend.Doc) (string, error) 
 			return "", err
 		}
 	}
+	if description != "" {
+		if err := store.setDocDescription(note, description); err != nil {
+			return "", err
+		}
+	}
 	rendered := note.Render()
 	written, err := vault.Parse(path, rendered)
 	if err != nil {
@@ -261,6 +268,19 @@ func (store Store) CreateDoc(docType string, value backend.Doc) (string, error) 
 		return "", err
 	}
 	return slug, backend.WriteAtomically(path, rendered)
+}
+
+// setDocDescription writes description where setDescription would, and fails when the note has neither the
+// profile's description heading nor an H1 to hold it.
+func (store Store) setDocDescription(note *vault.Note, description string) error {
+	for _, heading := range note.Headings() {
+		isTitle := heading.Level == titleLevel
+		isDescription := heading.Level > titleLevel && heading.Text == store.Profile.DescriptionHeading
+		if isTitle || isDescription {
+			return setDescription(store.Profile, note, description)
+		}
+	}
+	return noDescriptionHeading(note.Path, store.Profile.DescriptionHeading)
 }
 
 // Backlinks returns the slugs of every note under Root whose wikilinks name id, in slug order.

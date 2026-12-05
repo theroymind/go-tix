@@ -276,6 +276,7 @@ func TestCreateDoc(t *testing.T) {
 		name          string
 		docType       string
 		value         backend.Doc
+		description   string
 		expectedID    string
 		expectedPath  string
 		expectedText  string
@@ -283,34 +284,37 @@ func TestCreateDoc(t *testing.T) {
 		mentions      []string
 	}{
 		{"A decision starts from its template with the first status and today's date, beside the other decisions",
-			"decision", backend.Doc{Title: "Bosses plan with GOAP"}, "bosses-plan-with-goap", "docs/decisions/bosses-plan-with-goap.md",
+			"decision", backend.Doc{Title: "Bosses plan with GOAP"}, "", "bosses-plan-with-goap", "docs/decisions/bosses-plan-with-goap.md",
 			"---\ntype: decision\nstatus: proposed\ndecided_by:\ndate: \"" + today + "\"\ntasks: []\n---\n\n" +
 				"The decision, stated so it reads on its own.\n\n## Rejected\n\n- an alternative and why it lost\n", nil, nil},
 		{"A given status and properties are written",
-			"decision", backend.Doc{Title: "Bosses plan with GOAP", Status: "accepted", Properties: map[string]any{"decided_by": "user"}},
+			"decision", backend.Doc{Title: "Bosses plan with GOAP", Status: "accepted", Properties: map[string]any{"decided_by": "user"}}, "",
 			"bosses-plan-with-goap", "docs/decisions/bosses-plan-with-goap.md",
 			"---\ntype: decision\nstatus: accepted\ndecided_by: user\ndate: \"" + today + "\"\ntasks: []\n---\n\n" +
 				"The decision, stated so it reads on its own.\n\n## Rejected\n\n- an alternative and why it lost\n", nil, nil},
 		{"A status outside the type's list writes nothing",
-			"decision", backend.Doc{Title: "Bosses plan with GOAP", Status: "done"}, "", "", "", vaultstore.ErrUnknownStatus, []string{`"done"`}},
+			"decision", backend.Doc{Title: "Bosses plan with GOAP", Status: "done"}, "", "", "", "", vaultstore.ErrUnknownStatus, []string{`"done"`}},
 		{"A type without a template writes nothing",
-			"idea", backend.Doc{Title: "Bosses"}, "", "", "", vaultstore.ErrNoDocTemplate, []string{`"idea"`, `the types with one are "decision"`}},
+			"idea", backend.Doc{Title: "Bosses"}, "", "", "", "", vaultstore.ErrNoDocTemplate, []string{`"idea"`, `the types with one are "decision"`}},
 		{"A type outside the profile names the types in it",
-			"task", backend.Doc{Title: "Bosses"}, "", "", "", vaultstore.ErrUnknownType, []string{`"task"`, `"decision", "idea", "spec"`}},
+			"task", backend.Doc{Title: "Bosses"}, "", "", "", "", vaultstore.ErrUnknownType, []string{`"task"`, `"decision", "idea", "spec"`}},
 		{"A slug a doc has is taken",
-			"decision", backend.Doc{Title: "Turn order is a wait counter"}, "", "", "", vaultstore.ErrSlugTaken,
+			"decision", backend.Doc{Title: "Turn order is a wait counter"}, "", "", "", "", vaultstore.ErrSlugTaken,
 			[]string{`"turn-order-is-a-wait-counter"`, filepath.Join("docs", "decisions", "turn-order-is-a-wait-counter.md")}},
 		{"A slug a ticket has is taken",
-			"decision", backend.Doc{Title: "Golem guards"}, "", "", "", vaultstore.ErrSlugTaken, []string{`"golem-guards"`, filepath.Join("docs", "tasks", "golem-guards.md")}},
+			"decision", backend.Doc{Title: "Golem guards"}, "", "", "", "", vaultstore.ErrSlugTaken, []string{`"golem-guards"`, filepath.Join("docs", "tasks", "golem-guards.md")}},
+		{"A description with no heading in the template to hold it writes nothing",
+			"decision", backend.Doc{Title: "Bosses plan with GOAP"}, "Bosses plan their turns.", "", "", "", vaultstore.ErrNoDescriptionHeading,
+			[]string{`"Description"`}},
 		{"A title with nothing to slug is refused",
-			"decision", backend.Doc{Title: "!!!"}, "", "", "", vaultstore.ErrEmptySlug, []string{`"!!!"`}},
+			"decision", backend.Doc{Title: "!!!"}, "", "", "", "", vaultstore.ErrEmptySlug, []string{`"!!!"`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			store, root := copyFixture(t)
 			before := vaultFiles(t, root)
 
-			id, err := store.(backend.DocStore).CreateDoc(tt.docType, tt.value)
+			id, err := store.(backend.DocStore).CreateDoc(tt.docType, tt.value, tt.description)
 
 			if !errors.Is(err, tt.expectedError) {
 				t.Fatalf("CreateDoc() error = %v, want %v", err, tt.expectedError)
@@ -345,7 +349,7 @@ func TestCreateDocFillsTheTitlePlaceholder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	id, err := store.(backend.DocStore).CreateDoc("decision", backend.Doc{Title: "Bosses plan with GOAP"})
+	id, err := store.(backend.DocStore).CreateDoc("decision", backend.Doc{Title: "Bosses plan with GOAP"}, "")
 
 	if err != nil {
 		t.Fatalf("CreateDoc() error = %v", err)
@@ -356,5 +360,42 @@ func TestCreateDocFillsTheTitlePlaceholder(t *testing.T) {
 	}
 	if created.Title != "Bosses plan with GOAP" {
 		t.Errorf("created doc's title = %q, want the title given", created.Title)
+	}
+}
+
+func TestCreateDocWritesTheDescription(t *testing.T) {
+	tests := []struct {
+		name         string
+		templateText string
+		expectedBody string
+	}{
+		{"Under the title when the template has no description heading",
+			"# {{title}}\n\nThe decision, stated so it reads on its own.\n\n## Rejected\n",
+			"# Bosses plan with GOAP\n\nBosses plan their turns.\n\n## Rejected\n"},
+		{"Under the description heading when the template has one",
+			"# {{title}}\n\n## Description\n\nThe decision, stated so it reads on its own.\n\n## Rejected\n",
+			"# Bosses plan with GOAP\n\n## Description\n\nBosses plan their turns.\n\n## Rejected\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			store, root := copyFixture(t)
+			template := filepath.Join(root, "docs", "templates", "decision.md")
+			if err := os.WriteFile(template, []byte("---\ntype: decision\nstatus: proposed\n---\n\n"+tt.templateText), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			id, err := store.(backend.DocStore).CreateDoc("decision", backend.Doc{Title: "Bosses plan with GOAP"}, "Bosses plan their turns.")
+
+			if err != nil {
+				t.Fatalf("CreateDoc() error = %v", err)
+			}
+			text, err := store.(backend.DocStore).ReadDocText(id)
+			if err != nil {
+				t.Fatalf("ReadDocText() error = %v", err)
+			}
+			if !strings.HasSuffix(string(text), "---\n\n"+tt.expectedBody) {
+				t.Errorf("created doc =\n%s\nwant its body to be\n%s", text, tt.expectedBody)
+			}
+		})
 	}
 }

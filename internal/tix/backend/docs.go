@@ -28,8 +28,9 @@ type DocStore interface {
 	ApplyDoc(id string, changes []Change) error
 	// CreateDoc stores a new doc of type under an id the backend assigns from value.Title, ignoring value.ID, and
 	// returns that id. An empty value.Status takes the type's first status, and value.Properties are set on it; a
-	// status among them must be one of the type's, and the id, title and type property can't be among them.
-	CreateDoc(docType string, value Doc) (string, error)
+	// status among them must be one of the type's, and the id, title and type property can't be among them. A
+	// non-empty description replaces the template's text under the description heading, or under the title.
+	CreateDoc(docType string, value Doc, description string) (string, error)
 	// Backlinks returns the ids of every note that links to id, tickets, docs and unmapped notes alike, in id order.
 	Backlinks(id string) ([]string, error)
 }

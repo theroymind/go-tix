@@ -26,6 +26,7 @@ var docSpecification = cli.Specification{
 		{Name: optionJSON, Type: cli.OptionTypeBoolean},
 		{Name: optionType, Type: cli.OptionTypeString},
 		{Name: optionSet, Type: cli.OptionTypeString, IsMultiple: true},
+		{Name: optionDescription, Type: cli.OptionTypeString},
 	},
 	AllowsPositionals: true,
 }
@@ -58,8 +59,8 @@ func runDocs(arguments []string, _ io.Reader, stdout io.Writer) error {
 }
 
 // runDoc dispatches on its first positional: doc show REF prints the doc's text, or the doc as JSON, and
-// doc add --type T [--set KEY=VALUE]... TITLE creates one from the type's template, with each pair set on it, and
-// prints its id.
+// doc add --type T [--set KEY=VALUE]... [--description D] TITLE creates one from the type's template, with each pair
+// set on it and D as its description, and prints its id.
 func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	parsed, err := cli.Parse(arguments, docSpecification)
 	if err != nil {
@@ -83,7 +84,8 @@ func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		return addDoc(stdout, docType, rest[0], parsed.Strings(optionSet))
+		description, _ := parsed.String(optionDescription)
+		return addDoc(stdout, docType, rest[0], parsed.Strings(optionSet), description)
 	default:
 		return expectedDocSubcommand(ErrExpectedDocSubcommand, subcommand)
 	}
@@ -118,7 +120,7 @@ func writeDoc(stdout io.Writer, store backend.DocStore, id string, isJSON bool) 
 	return err
 }
 
-func addDoc(stdout io.Writer, docType, title string, pairs []string) error {
+func addDoc(stdout io.Writer, docType, title string, pairs []string, description string) error {
 	title, err := ticket.NormalizeTitle(title)
 	if err != nil {
 		return err
@@ -135,7 +137,7 @@ func addDoc(stdout io.Writer, docType, title string, pairs []string) error {
 	if err != nil {
 		return err
 	}
-	id, err := store.CreateDoc(docType, value)
+	id, err := store.CreateDoc(docType, value, description)
 	if err != nil {
 		return err
 	}

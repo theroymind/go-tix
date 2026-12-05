@@ -32,9 +32,16 @@ var (
 	ErrOwnParent = errors.New("can't be its own parent")
 	// ErrNotKept reports a new note that would read back with a field other than the one given.
 	ErrNotKept = errors.New("would not read back")
+	// ErrNoDescriptionHeading reports a new doc's description with no heading in the template to go under.
+	ErrNoDescriptionHeading = errors.New("has no heading to hold a description")
 	// ErrNotIDList reports a link field set to a value other than a list of ids.
 	ErrNotIDList = errors.New("takes a list of ids")
 )
+
+func noDescriptionHeading(path, descriptionHeading string) error {
+	return fmt.Errorf("%s %w: give the template a %s heading or an H1", path, ErrNoDescriptionHeading,
+		strconv.Quote(descriptionHeading))
+}
 
 func unknownStatus(path, status string, allowed []string) error {
 	quoted := make([]string, len(allowed))
