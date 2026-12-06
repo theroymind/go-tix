@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: command-alignment
 scope: small
 review: none
 depends_on: [short-flags-across-tix-commands]
 summary: The kit's tix reference uses the canonical command spellings.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T19:56:23Z
+updated_at: 2026-12-06T20:16:51Z
 ---
 
 # Kit tix reference uses canonical names
@@ -22,6 +22,6 @@ The kit plugin's tix reference names tix's commands for the kit's tracker verbs.
 
 ## Acceptance criteria
 
-- [ ] The list notes row uses tix ls --all for tickets and tix doc ls for docs.
-- [ ] No row in the reference uses docs as a command name.
-- [ ] Every command in the reference runs without a usage error in this repo.
+- [x] The list notes row uses tix ls --all for tickets and tix doc ls for docs.
+- [x] No row in the reference uses docs as a command name.
+- [x] Every command in the reference runs without a usage error in this repo.
