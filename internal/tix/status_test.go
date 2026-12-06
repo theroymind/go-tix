@@ -1,6 +1,7 @@
 package tix_test
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -113,5 +114,116 @@ func TestStartOnSeveralTickets(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestStatusOptionTakesTheVaultsNames(t *testing.T) {
+	tests := []struct {
+		name          string
+		named         []string
+		canonical     []string
+		expectedCount int
+	}{
+		{"todo lists what open lists", []string{"ls", "--status", "todo"}, []string{"ls", "--status", "open"}, 4},
+		{"active, a phase's name, lists what in_progress lists",
+			[]string{"ls", "--status", "active"}, []string{"ls", "--status", "in_progress"}, 2},
+		{"done, which both types map to completed, lists what completed lists",
+			[]string{"ls", "--status", "done"}, []string{"ls", "--status", "completed"}, 3},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := copyVault(t)
+
+			namedExitCode, namedOutput := run(t, root, tt.named...)
+			canonicalExitCode, canonicalOutput := run(t, root, tt.canonical...)
+
+			if namedExitCode != cli.ExitCodeSuccess || canonicalExitCode != cli.ExitCodeSuccess {
+				t.Fatalf("exit codes = %d and %d; outputs %q and %q", namedExitCode, canonicalExitCode, namedOutput, canonicalOutput)
+			}
+			if rows := strings.Count(namedOutput, "\n") - 1; rows != tt.expectedCount {
+				t.Errorf("listed %d rows, expected %d:\n%s", rows, tt.expectedCount, namedOutput)
+			}
+			if namedOutput != canonicalOutput {
+				t.Errorf("%v printed\n%s\n%v printed\n%s", tt.named, namedOutput, tt.canonical, canonicalOutput)
+			}
+		})
+	}
+}
+
+func TestStatusOptionErrors(t *testing.T) {
+	const canonical = "a ticket status (draft, open, in_progress, in_review, completed, canceled)"
+	tests := []struct {
+		name          string
+		arguments     []string
+		isAmbiguous   bool
+		expectedError string
+	}{
+		{"An unknown status names the ticket statuses and the vault's names", []string{"ls", "--status", "bogus"}, false,
+			`--status "bogus" is invalid: expected ` + canonical + " or a vault status (active, done, todo)"},
+		{"--type narrows the vault's names to that type's", []string{"ls", "--type", "phase", "--status", "todo"}, false,
+			`--status "todo" is invalid: expected ` + canonical + " or a vault status (active, done)"},
+		{"A name two types map to different statuses names both", []string{"ls", "--status", "todo"}, true,
+			`--status "todo" stands for more than one status: draft, open; give --type to pick one`},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := copyVault(t)
+			if tt.isAmbiguous {
+				mapTodoToDraftInPhases(t, root)
+			}
+
+			exitCode, output := run(t, root, tt.arguments...)
+
+			if exitCode != cli.ExitCodeUsage {
+				t.Fatalf("exit code = %d, output %q", exitCode, output)
+			}
+			if !strings.Contains(output, tt.expectedError) {
+				t.Errorf("output = %q, expected it to contain %q", output, tt.expectedError)
+			}
+		})
+	}
+}
+
+func TestStatusOptionAmbiguityYieldsToType(t *testing.T) {
+	root := copyVault(t)
+	mapTodoToDraftInPhases(t, root)
+
+	namedExitCode, namedOutput := run(t, root, "ls", "--type", "task", "--status", "todo")
+	_, canonicalOutput := run(t, root, "ls", "--type", "task", "--status", "open")
+
+	if namedExitCode != cli.ExitCodeSuccess {
+		t.Fatalf("exit code = %d, output %q", namedExitCode, namedOutput)
+	}
+	if namedOutput != canonicalOutput {
+		t.Errorf("--status todo printed\n%s\n--status open printed\n%s", namedOutput, canonicalOutput)
+	}
+}
+
+func TestStatusOptionWithoutVaultNames(t *testing.T) {
+	root, _ := yamlRepository(t)
+
+	exitCode, output := run(t, root, "ls", "--status", "todo")
+
+	if exitCode != cli.ExitCodeUsage {
+		t.Fatalf("exit code = %d, output %q", exitCode, output)
+	}
+	expected := `--status "todo" is invalid: expected a ticket status (draft, open, in_progress, in_review, completed, canceled)` + "\n"
+	if !strings.Contains(output, expected) {
+		t.Errorf("output = %q, expected it to contain %q", output, expected)
+	}
+}
+
+// mapTodoToDraftInPhases makes the vault's phases map todo to draft, while its tasks map todo to open.
+func mapTodoToDraftInPhases(t *testing.T, root string) {
+	t.Helper()
+	path := filepath.Join(root, ".tix", "config.yml")
+	const phaseStatus = "        active: in_progress\n"
+	config := readFile(t, path)
+	if !strings.Contains(config, phaseStatus) {
+		t.Fatalf("config lacks %q", phaseStatus)
+	}
+	config = strings.Replace(config, phaseStatus, phaseStatus+"        todo: draft\n", 1)
+	if err := os.WriteFile(path, []byte(config), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

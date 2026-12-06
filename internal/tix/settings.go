@@ -49,8 +49,12 @@ const (
 	usageIndent               = "  "
 	usageHeading              = "usage:\n"
 
-	typeChoicesSeparator = ", "
-	typeChoicesWithDocs  = "a ticket type (%s) or a doc type (%s)"
+	typeChoicesSeparator   = ", "
+	typeChoicesWithDocs    = "a ticket type (%s) or a doc type (%s)"
+	statusChoices          = "a ticket status (%s)"
+	statusChoicesWithNames = "a ticket status (%s) or a vault status (%s)"
+	docStatusChoices       = "a doc status (%s)"
+	ambiguousStatusHint    = "give --type to pick one"
 
 	dependencyPathSeparator = " -> "
 	dependenciesHint        = "change dependencies with tix dep and tix undep"
@@ -131,6 +135,7 @@ var (
 	ErrExpectedOneReference       = errors.New("expected exactly one reference")
 	ErrEmptyBody                  = errors.New("body text is empty")
 	ErrInvalidOption              = errors.New("is invalid")
+	ErrAmbiguousStatus            = errors.New("stands for more than one status")
 	ErrTicketsOnlyOption          = errors.New("takes tickets only, not a doc type")
 	ErrExpectedPair               = errors.New("expected KEY=VALUE")
 	ErrExpectedPairs              = errors.New("expected a ticket or doc reference and at least one KEY=VALUE")

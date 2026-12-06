@@ -6,7 +6,6 @@ import (
 	"slices"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
-	"github.com/theroymind/go-tix/contracts/validation"
 	"github.com/theroymind/go-tix/internal/tix/backend"
 	"github.com/theroymind/railyard-cli"
 )
@@ -35,12 +34,12 @@ func runLs(arguments []string, _ io.Reader, stdout io.Writer) error {
 	if docType, exists := parsed.String(optionType); exists && slices.Contains(docTypes, docType) {
 		return lsDocs(stdout, store.(backend.DocStore), docType, parsed)
 	}
-	status, err := parseOption(parsed, optionStatus, ticket.Statuses)
+	tag, _ := parsed.String(optionTag)
+	ticketType, err := parseType(parsed, store, docTypes)
 	if err != nil {
 		return err
 	}
-	tag, _ := parsed.String(optionTag)
-	ticketType, err := parseType(parsed, store, docTypes)
+	status, err := parseStatus(parsed, store, ticketType)
 	if err != nil {
 		return err
 	}
@@ -72,8 +71,8 @@ func runLs(arguments []string, _ io.Reader, stdout io.Writer) error {
 	return writeTable(stdout, ordered, depths, properties)
 }
 
-// lsDocs lists the docs of docType as docs ls does. --tag and --parent, which only tickets have, are usage errors,
-// and --all changes nothing, since docs ls hides no status.
+// lsDocs lists the docs of docType as doc ls does. --tag and --parent, which only tickets have, are usage errors,
+// and --all changes nothing, since doc ls hides no status.
 func lsDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
 	for _, name := range []string{optionTag, optionParent} {
 		if _, exists := parsed.String(name); exists {
@@ -120,18 +119,4 @@ func nest(tickets []ticket.Ticket) ([]ticket.Ticket, map[string]int) {
 		visit(row, 0)
 	}
 	return ordered, depths
-}
-
-// parseOption returns the option's value, or "" when it's absent, and rejects a value outside options as a usage error.
-func parseOption[Option ~string](parsed cli.Arguments, name string, options []Option) (Option, error) {
-	value, exists := parsed.String(name)
-	if !exists {
-		return "", nil
-	}
-	for _, option := range options {
-		if Option(value) == option {
-			return option, nil
-		}
-	}
-	return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: %s", longOptionStart, name, value, ErrInvalidOption, validation.InvalidOption(options)))
 }

@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
+	"strings"
 	"text/tabwriter"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
@@ -24,13 +26,17 @@ var docSpecification = cli.Specification{
 }
 
 // listDocs prints the docs of docType, or of every type when it's "", keeping those with the --status given, as a
-// table or as --json. doc ls and ls --type with a doc type both print through it.
+// table or as --json. A --status that none of the listed types lists is a usage error. doc ls and ls --type with a
+// doc type both print through it.
 func listDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
 	docs, err := store.ListDocs(docType)
 	if err != nil {
 		return err
 	}
 	if status, exists := parsed.String(optionStatus); exists {
+		if err := checkDocStatus(store, docType, status); err != nil {
+			return err
+		}
 		docs = withStatus(docs, status)
 	}
 	return writeDocs(stdout, docs, parsed.IsEnabled(optionJSON))
@@ -185,6 +191,28 @@ func resolveEither(store backend.Backend, reference string) (string, bool, error
 	default:
 		return "", false, ticketErr
 	}
+}
+
+// checkDocStatus rejects a status that no doc type listed, docType or every type when it's "", has. A type that lists
+// no statuses lets its docs hold any, so then every status passes.
+func checkDocStatus(store backend.DocStore, docType, status string) error {
+	types := store.DocTypes()
+	if docType != "" {
+		types = []string{docType}
+	}
+	var statuses []string
+	for _, listed := range types {
+		typeStatuses := store.DocStatuses(listed)
+		if len(typeStatuses) == 0 {
+			return nil
+		}
+		statuses = append(statuses, typeStatuses...)
+	}
+	if slices.Contains(statuses, status) {
+		return nil
+	}
+	choices := fmt.Sprintf(docStatusChoices, strings.Join(slices.Compact(slices.Sorted(slices.Values(statuses))), typeChoicesSeparator))
+	return cli.NewUsageError(fmt.Errorf("%s%s %q %w: expected %s", longOptionStart, optionStatus, status, ErrInvalidOption, choices))
 }
 
 func withStatus(docs []backend.Doc, status string) []backend.Doc {

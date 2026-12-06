@@ -75,6 +75,10 @@ func (store Store) DocTypes() []string {
 	return slices.Sorted(maps.Keys(store.Profile.Docs))
 }
 
+func (store Store) DocStatuses(docType string) []string {
+	return store.Profile.Docs[docType].Statuses
+}
+
 func (store Store) ListDocs(docType string) ([]backend.Doc, error) {
 	types := store.DocTypes()
 	if docType != "" && !slices.Contains(types, docType) {

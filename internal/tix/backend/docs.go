@@ -21,6 +21,8 @@ type DocStore interface {
 	ResolveDoc(reference string) (string, error)
 	// DocTypes returns the doc types the store holds, sorted.
 	DocTypes() []string
+	// DocStatuses returns the statuses a doc type lists, or none when its docs may hold any status.
+	DocStatuses(docType string) []string
 	// ListDocs returns the docs of one type, or of every type when docType is "".
 	ListDocs(docType string) ([]Doc, error)
 	ReadDoc(id string) (Doc, error)

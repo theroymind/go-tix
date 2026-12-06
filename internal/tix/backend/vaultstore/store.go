@@ -37,6 +37,7 @@ var (
 	_ backend.CriterionTracker = Store{}
 	_ backend.NotePather       = Store{}
 	_ backend.TypeNamer        = Store{}
+	_ backend.StatusNamer      = Store{}
 	_ backend.PropertyLister   = Store{}
 )
 
@@ -69,6 +70,19 @@ func (store Store) TypeNames() []backend.TypeName {
 	var names []backend.TypeName
 	for _, noteType := range slices.Sorted(maps.Keys(store.Profile.Tickets)) {
 		names = append(names, backend.TypeName{Name: noteType, Type: store.Profile.Tickets[noteType].TicketType})
+	}
+	return names
+}
+
+// StatusNames returns the note statuses each ticket note type maps, in type then status order, each with the ticket
+// type and status it stands for.
+func (store Store) StatusNames() []backend.StatusName {
+	var names []backend.StatusName
+	for _, noteType := range slices.Sorted(maps.Keys(store.Profile.Tickets)) {
+		mapping := store.Profile.Tickets[noteType]
+		for _, noteStatus := range slices.Sorted(maps.Keys(mapping.Statuses)) {
+			names = append(names, backend.StatusName{Name: noteStatus, Type: mapping.TicketType, Status: mapping.Statuses[noteStatus]})
+		}
 	}
 	return names
 }

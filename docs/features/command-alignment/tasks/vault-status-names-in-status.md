@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: command-alignment
 scope: medium
 review: pending
 depends_on: [ls-lists-docs-by-doc-type]
 summary: --status takes the vault's own status names, and docs ls checks its status.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T19:56:23Z
+updated_at: 2026-12-06T20:13:49Z
 ---
 
 # Vault status names in --status
@@ -27,8 +27,8 @@ The --status option of ls takes the status names the vault's ticket types map, s
 
 ## Acceptance criteria
 
-- [ ] tix ls --status todo prints the same rows as tix ls --status open in this repo.
-- [ ] tix ls --status bogus names the canonical and the vault status names in its error.
-- [ ] tix docs ls --status bogus fails with exit code 2 and names the doc statuses.
-- [ ] A vault name that maps to two canonical statuses fails with exit code 2 and names both.
-- [ ] The ls and docs ls rows in SPEC.md describe the status names each takes.
+- [x] tix ls --status todo prints the same rows as tix ls --status open in this repo.
+- [x] tix ls --status bogus names the canonical and the vault status names in its error.
+- [x] tix docs ls --status bogus fails with exit code 2 and names the doc statuses.
+- [x] A vault name that maps to two canonical statuses fails with exit code 2 and names both.
+- [x] The ls and docs ls rows in SPEC.md describe the status names each takes.

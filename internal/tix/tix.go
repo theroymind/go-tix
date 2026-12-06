@@ -18,7 +18,8 @@ commands:
   ls [--status S] [--type T] [--tag T] [--parent REF] [--all] [--json]
                          (a table of ID, TYPE, STATUS, PRIORITY when any ticket has one, each of the vault's
                          list_properties, then TITLE; each child indented under its parent;
-                         a doc type T lists those docs as doc ls does)
+                         a doc type T lists those docs as doc ls does; S is a ticket status or a vault's
+                         note status, such as todo)
   ready [--type T] [--parent REF] [--json]
                          (open tickets with every dependency done, as ls prints them; --parent keeps one feature's)
   start REF...           (status in_progress: being built)
@@ -40,6 +41,7 @@ commands:
   ac add REF TEXT        (a TEXT starting "Hand check: " makes a criterion only a human checks)
   ac hand                (every unticked hand check, done tickets' too, as ID N TEXT for tick)
   doc ls [--type T] [--status S] [--json]
+                         (S must be a status the listed doc types list)
   doc show REF [--json]
   doc add --type T [--set KEY=VALUE]... [--description D] TITLE
                          (prints the new id; --set writes as set does, and D replaces the template's text under

@@ -64,6 +64,20 @@ type TypeName struct {
 	Type ticket.Type
 }
 
+// StatusNamer is a Backend whose project calls the ticket statuses by names of its own, such as a vault whose open
+// tasks are todo. Commands that take a --status accept those names beside the ticket statuses.
+type StatusNamer interface {
+	// StatusNames returns each ticket type's names, each with the ticket status it stands for.
+	StatusNames() []StatusName
+}
+
+// StatusName is a project's own name for a ticket status in the tickets of one type.
+type StatusName struct {
+	Name   string
+	Type   ticket.Type
+	Status ticket.Status
+}
+
 // Change is one edit Apply makes to a ticket: SetField, RemoveField, CheckCriterion, UncheckCriterion, SetCriterion,
 // AddCriterion, SetFiles or SetBody.
 type Change interface {
