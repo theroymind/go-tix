@@ -85,7 +85,7 @@ func markAll(reference string, mark func(index int) backend.Change) error {
 	return store.Apply(id, changes)
 }
 
-// runAc dispatches on its first positional, since cli.Program has no nested commands: ac ls REF prints the
+// runAc dispatches on its first positional, since cli.Program has no nested commands: ac ls (or list) REF prints the
 // criteria, or with --open only the unticked ones; ac set REF N TEXT replaces a criterion's text, ac add REF
 // TEXT appends one, and ac hand lists every open hand check.
 func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
@@ -97,6 +97,9 @@ func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
 		return cli.NewUsageError(ErrExpectedSubcommand)
 	}
 	subcommand, rest := parsed.Positionals[0], parsed.Positionals[1:]
+	if subcommand == subcommandList {
+		subcommand = subcommandLs
+	}
 	if subcommand != subcommandLs && parsed.IsEnabled(optionOpen) {
 		return cli.NewUsageError(ErrOpenNeedsLs)
 	}

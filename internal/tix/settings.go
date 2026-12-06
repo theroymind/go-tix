@@ -28,6 +28,7 @@ const (
 	subcommandSet     = "set"
 	subcommandAdd     = "add"
 	subcommandLs      = "ls"
+	subcommandList    = "list"
 	subcommandShow    = "show"
 	subcommandHand    = "hand"
 	optionType        = "type"
@@ -40,6 +41,8 @@ const (
 	commandAcceptanceCriteria = "acceptance-criteria"
 	commandLs                 = "ls"
 	commandList               = "list"
+	commandDoc                = "doc"
+	commandDocs               = "docs"
 	helpCommand               = "help"
 	helpShortFlag             = "-h"
 	helpLongFlag              = "--help"
@@ -121,7 +124,7 @@ const (
 )
 
 // commandAliases maps each alias Program registers to the command it runs, whose usage it shares.
-var commandAliases = map[string]string{commandAcceptanceCriteria: commandAc, commandList: commandLs}
+var commandAliases = map[string]string{commandAcceptanceCriteria: commandAc, commandList: commandLs, commandDocs: commandDoc}
 
 var (
 	ErrExpectedOneTitle           = errors.New("expected exactly one title")
@@ -150,8 +153,8 @@ var (
 	ErrNoFilesSection             = errors.New("lists no files; the backend's tickets have no files section")
 	ErrExpectedSetCriterion       = errors.New("expected ac set REF N TEXT")
 	ErrExpectedAddCriterion       = errors.New("expected ac add REF TEXT")
-	ErrExpectedDocsLs             = errors.New("expected docs ls")
-	ErrExpectedDocSubcommand      = errors.New("expected doc show or doc add")
+	ErrExpectedDocLs              = errors.New("expected doc ls, which takes no reference")
+	ErrExpectedDocSubcommand      = errors.New("expected doc ls, doc show or doc add")
 	ErrExpectedDocShow            = errors.New("expected doc show REF")
 	ErrExpectedDocAdd             = errors.New("expected doc add --type T TITLE")
 	ErrExpectedOldAndNew          = errors.New("expected supersede OLD NEW")

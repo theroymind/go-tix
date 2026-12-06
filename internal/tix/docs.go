@@ -12,47 +12,19 @@ import (
 	"github.com/theroymind/railyard-cli"
 )
 
-var docsSpecification = cli.Specification{
-	Options: []cli.Option{
-		{Name: optionType, Type: cli.OptionTypeString},
-		{Name: optionStatus, Type: cli.OptionTypeString},
-		{Name: optionJSON, Type: cli.OptionTypeBoolean},
-	},
-	AllowsPositionals: true,
-}
-
 var docSpecification = cli.Specification{
 	Options: []cli.Option{
 		{Name: optionJSON, Type: cli.OptionTypeBoolean},
 		{Name: optionType, Type: cli.OptionTypeString},
+		{Name: optionStatus, Type: cli.OptionTypeString},
 		{Name: optionSet, Type: cli.OptionTypeString, IsMultiple: true},
 		{Name: optionDescription, Type: cli.OptionTypeString},
 	},
 	AllowsPositionals: true,
 }
 
-// runDocs dispatches on its first positional, since cli.Program has no nested commands: docs ls lists the docs.
-func runDocs(arguments []string, _ io.Reader, stdout io.Writer) error {
-	parsed, err := cli.Parse(arguments, docsSpecification)
-	if err != nil {
-		return err
-	}
-	if len(parsed.Positionals) == 0 {
-		return cli.NewUsageError(ErrExpectedDocsLs)
-	}
-	if len(parsed.Positionals) != 1 || parsed.Positionals[0] != subcommandLs {
-		return expectedDocSubcommand(ErrExpectedDocsLs, parsed.Positionals[0])
-	}
-	store, err := openDocStore()
-	if err != nil {
-		return err
-	}
-	docType, _ := parsed.String(optionType)
-	return listDocs(stdout, store, docType, parsed)
-}
-
 // listDocs prints the docs of docType, or of every type when it's "", keeping those with the --status given, as a
-// table or as --json. docs ls and ls --type with a doc type both print through it.
+// table or as --json. doc ls and ls --type with a doc type both print through it.
 func listDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
 	docs, err := store.ListDocs(docType)
 	if err != nil {
@@ -64,7 +36,8 @@ func listDocs(stdout io.Writer, store backend.DocStore, docType string, parsed c
 	return writeDocs(stdout, docs, parsed.IsEnabled(optionJSON))
 }
 
-// runDoc dispatches on its first positional: doc show REF prints the doc's text, or the doc as JSON, and
+// runDoc dispatches on its first positional, since cli.Program has no nested commands; docs runs it too. doc ls
+// (or list) lists the docs, doc show REF prints the doc's text, or the doc as JSON, and
 // doc add --type T [--set KEY=VALUE]... [--description D] TITLE creates one from the type's template, with each pair
 // set on it and D as its description, and prints its id.
 func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
@@ -77,6 +50,16 @@ func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	}
 	subcommand, rest := parsed.Positionals[0], parsed.Positionals[1:]
 	switch subcommand {
+	case subcommandLs, subcommandList:
+		if len(rest) != 0 {
+			return cli.NewUsageError(ErrExpectedDocLs)
+		}
+		store, err := openDocStore()
+		if err != nil {
+			return err
+		}
+		docType, _ := parsed.String(optionType)
+		return listDocs(stdout, store, docType, parsed)
 	case subcommandShow:
 		if len(rest) != 1 {
 			return cli.NewUsageError(ErrExpectedDocShow)

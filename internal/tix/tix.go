@@ -17,8 +17,8 @@ commands:
   path REF               (the absolute path of the file holding the ticket or doc)
   ls [--status S] [--type T] [--tag T] [--parent REF] [--all] [--json]
                          (a table of ID, TYPE, STATUS, PRIORITY when any ticket has one, each of the vault's
-                         list_properties, then TITLE; each child indented under its parent; list is an alias;
-                         a doc type T lists those docs as docs ls does)
+                         list_properties, then TITLE; each child indented under its parent;
+                         a doc type T lists those docs as doc ls does)
   ready [--type T] [--parent REF] [--json]
                          (open tickets with every dependency done, as ls prints them; --parent keeps one feature's)
   start REF...           (status in_progress: being built)
@@ -39,7 +39,7 @@ commands:
   ac set REF N TEXT
   ac add REF TEXT        (a TEXT starting "Hand check: " makes a criterion only a human checks)
   ac hand                (every unticked hand check, done tickets' too, as ID N TEXT for tick)
-  docs ls [--type T] [--status S] [--json]
+  doc ls [--type T] [--status S] [--json]
   doc show REF [--json]
   doc add --type T [--set KEY=VALUE]... [--description D] TITLE
                          (prints the new id; --set writes as set does, and D replaces the template's text under
@@ -57,7 +57,8 @@ commands:
 
 A set VALUE written as a list, such as [a, b], replaces the value with that list, and [] empties it; a wikilink
 such as [[slug]] stays text. A ref is an id or a unique prefix of one. A TYPE is epic, story or task, or the project's own name for one, such
-as phase. The table output is the one to read; --json is for a program.
+as phase. docs is an alias of doc, and list of ls wherever ls is a command or subcommand. The table output is
+the one to read; --json is for a program.
 `
 
 var Program = cli.Program{
@@ -83,8 +84,8 @@ var Program = cli.Program{
 		"untick":                  runUntick,
 		"ac":                      runAc,
 		commandAcceptanceCriteria: runAc,
-		"docs":                    runDocs,
-		"doc":                     runDoc,
+		commandDoc:                runDoc,
+		commandDocs:               runDoc,
 		"backlinks":               runBacklinks,
 		"context":                 runContext,
 		"supersede":               runSupersede,

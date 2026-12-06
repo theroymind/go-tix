@@ -36,9 +36,9 @@ func TestDocsLs(t *testing.T) {
 		{"A type the profile doesn't define names the types it does",
 			[]string{"docs", "ls", "--type", "task"}, cli.ExitCodeFailure, "", []string{`"task"`, `"decision", "idea", "spec"`}},
 		{"docs alone is a usage error",
-			[]string{"docs"}, cli.ExitCodeUsage, "", []string{"expected docs ls", "usage:"}},
-		{"A subcommand other than ls is a usage error",
-			[]string{"docs", "show", "enemy-ai"}, cli.ExitCodeUsage, "", []string{"expected docs ls", `"show"`}},
+			[]string{"docs"}, cli.ExitCodeUsage, "", []string{"expected doc ls, doc show or doc add", "usage:"}},
+		{"doc ls takes no reference",
+			[]string{"doc", "ls", "enemy-ai"}, cli.ExitCodeUsage, "", []string{"expected doc ls, which takes no reference"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -91,9 +91,9 @@ func TestDocShow(t *testing.T) {
 		{"JSON shows the doc", []string{"doc", "show", "--json", "enemy-ai"}, cli.ExitCodeSuccess, false,
 			[]string{`"id": "enemy-ai"`, `"type": "idea"`, `"title": "Enemy AI: targeting, behaviour and planning"`, `"status": "open"`}},
 		{"A ticket slug is no doc", []string{"doc", "show", "golem-guards"}, cli.ExitCodeFailure, false, []string{"no doc matches", `"golem-guards"`}},
-		{"doc alone is a usage error", []string{"doc"}, cli.ExitCodeUsage, false, []string{"expected doc show or doc add"}},
+		{"doc alone is a usage error", []string{"doc"}, cli.ExitCodeUsage, false, []string{"expected doc ls, doc show or doc add"}},
 		{"doc show without a reference is a usage error", []string{"doc", "show"}, cli.ExitCodeUsage, false, []string{"expected doc show REF"}},
-		{"A subcommand other than show or add is a usage error", []string{"doc", "ls"}, cli.ExitCodeUsage, false, []string{"expected doc show or doc add", `"ls"`}},
+		{"A subcommand other than ls, show or add is a usage error", []string{"doc", "rm"}, cli.ExitCodeUsage, false, []string{"expected doc ls, doc show or doc add", `"rm"`}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -156,6 +156,9 @@ func TestDocAdd(t *testing.T) {
 		{"A decision is created from its template with status proposed and today's date, and its id printed",
 			[]string{"doc", "add", "--type", "decision", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n",
 			[]string{"type: decision\n", "status: proposed\n", "date: \"" + today + "\"\n"}, nil},
+		{"docs add creates the doc as doc add does",
+			[]string{"docs", "add", "--type", "decision", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n",
+			[]string{"type: decision\n", "status: proposed\n"}, nil},
 		{"Each --set pair is written in the same note, a status and a list included",
 			[]string{"doc", "add", "--type", "decision", "--set", "summary=Bosses plan their turns", "--set", "status=accepted",
 				"--set", "tags=[ai, bosses]", "Bosses plan with GOAP"}, cli.ExitCodeSuccess, "bosses-plan-with-goap\n",
@@ -252,6 +255,38 @@ func TestLsTypeTakesADocType(t *testing.T) {
 			}
 			if lsOutput != docsOutput {
 				t.Errorf("ls printed\n%s\ndocs ls printed\n%s", lsOutput, docsOutput)
+			}
+		})
+	}
+}
+
+func TestAliasesPrintWhatTheirCommandPrints(t *testing.T) {
+	tests := []struct {
+		name      string
+		alias     []string
+		canonical []string
+	}{
+		{"docs ls is doc ls", []string{"docs", "ls"}, []string{"doc", "ls"}},
+		{"doc list is doc ls", []string{"doc", "list", "--type", "idea"}, []string{"doc", "ls", "--type", "idea"}},
+		{"docs show is doc show", []string{"docs", "show", "enemy-ai"}, []string{"doc", "show", "enemy-ai"}},
+		{"ac list is ac ls", []string{"ac", "list", "weighted-step-choice"}, []string{"ac", "ls", "weighted-step-choice"}},
+		{"ac list takes --open", []string{"ac", "list", "--open", "weighted-step-choice"}, []string{"ac", "ls", "--open", "weighted-step-choice"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := copyVault(t)
+
+			aliasExitCode, aliasOutput := run(t, root, tt.alias...)
+			canonicalExitCode, canonicalOutput := run(t, root, tt.canonical...)
+
+			if aliasExitCode != cli.ExitCodeSuccess || canonicalExitCode != cli.ExitCodeSuccess {
+				t.Fatalf("exit codes = %d and %d; outputs %q and %q", aliasExitCode, canonicalExitCode, aliasOutput, canonicalOutput)
+			}
+			if canonicalOutput == "" {
+				t.Fatal("the command printed nothing")
+			}
+			if aliasOutput != canonicalOutput {
+				t.Errorf("%v printed\n%s\n%v printed\n%s", tt.alias, aliasOutput, tt.canonical, canonicalOutput)
 			}
 		})
 	}
