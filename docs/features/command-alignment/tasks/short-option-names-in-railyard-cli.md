@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: command-alignment
 scope: medium
 review: pending
 depends_on: []
 summary: railyard-cli's options get one-letter short names, released as a new tag.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T19:56:23Z
+updated_at: 2026-12-06T20:02:42Z
 ---
 
 # Short option names in railyard-cli
@@ -23,9 +23,9 @@ cli.Option in railyard-cli gets a one-letter short name, so -t VALUE parses as -
 
 ## Acceptance criteria
 
-- [ ] An Option with Short set to t parses -t task as the long option with the value task.
-- [ ] A boolean Option with Short set to j parses -j as enabled.
-- [ ] A bundled short option such as -tj fails as an unknown option.
-- [ ] A Specification with two options that share a short name fails with an error.
-- [ ] The usage error for an unknown short option names the option.
-- [ ] railyard-cli has a new minor tag that holds the change.
+- [x] An Option with Short set to t parses -t task as the long option with the value task.
+- [x] A boolean Option with Short set to j parses -j as enabled.
+- [x] A bundled short option such as -tj fails as an unknown option.
+- [x] A Specification with two options that share a short name fails with an error.
+- [x] The usage error for an unknown short option names the option.
+- [x] railyard-cli has a new minor tag that holds the change.
