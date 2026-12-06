@@ -10,18 +10,18 @@ import (
 )
 
 // parseType returns the ticket type --type names, or "" when the option is absent. The value is a ticket type, or
-// one of the project's own names for one when the backend has them, such as "phase" for an epic in a vault.
-func parseType(parsed cli.Arguments, store backend.Backend) (ticket.Type, error) {
+// one of the project's own names for one when the backend has them, such as "phase" for an epic in a vault. The
+// error for any other value also lists docTypes, the doc types the command takes beside the ticket types.
+func parseType(parsed cli.Arguments, store backend.Backend, docTypes []string) (ticket.Type, error) {
 	value, exists := parsed.String(optionType)
 	if !exists {
 		return "", nil
 	}
-	return resolveType(value, store)
+	return resolveType(value, store, docTypes)
 }
 
-// resolveType returns the ticket type value names, as parseType does, and a usage error for any other value. The
-// error lists the types, paired with the project's names when it has them: `default|project: epic|phase, story, task|task`.
-func resolveType(value string, store backend.Backend) (ticket.Type, error) {
+// resolveType returns the ticket type value names, as parseType does, and a usage error for any other value.
+func resolveType(value string, store backend.Backend, docTypes []string) (ticket.Type, error) {
 	if ticket.Type(value).IsValid() {
 		return ticket.Type(value), nil
 	}
@@ -31,26 +31,27 @@ func resolveType(value string, store backend.Backend) (ticket.Type, error) {
 			return name.Type, nil
 		}
 	}
-	return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: expected %s", longOptionStart, optionType, value, ErrInvalidOption, typeChoices(names)))
+	return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: expected %s", longOptionStart, optionType, value, ErrInvalidOption, typeChoices(names, docTypes)))
 }
 
-// typeChoices lists the ticket types, each followed by the project's names for it: `default|project: epic|phase,
-// story, task|task`. With no project names it's `epic, story, task`.
-func typeChoices(names []backend.TypeName) string {
-	listed := make([]string, len(ticket.Types))
-	for index, ticketType := range ticket.Types {
-		listed[index] = string(ticketType)
-		for _, name := range names {
-			if name.Type == ticketType {
-				listed[index] += typeNameSeparator + name.Name
-			}
+// typeChoices lists the types a --type takes, in the project's own names when it has them: `feature, task`, or
+// `epic, story, task` with none. With doc types it names both kinds: `a ticket type (feature, task) or a doc type
+// (idea, spec)`.
+func typeChoices(names []backend.TypeName, docTypes []string) string {
+	var ticketTypes []string
+	for _, name := range names {
+		ticketTypes = append(ticketTypes, name.Name)
+	}
+	if len(names) == 0 {
+		for _, ticketType := range ticket.Types {
+			ticketTypes = append(ticketTypes, string(ticketType))
 		}
 	}
-	choices := strings.Join(listed, typeNamesHintSeparator)
-	if len(names) == 0 {
+	choices := strings.Join(ticketTypes, typeChoicesSeparator)
+	if len(docTypes) == 0 {
 		return choices
 	}
-	return typeNamesLegend + choices
+	return fmt.Sprintf(typeChoicesWithDocs, choices, strings.Join(docTypes, typeChoicesSeparator))
 }
 
 // typeNames returns the project's own names for the ticket types, or none when the backend has no such names.
@@ -60,4 +61,13 @@ func typeNames(store backend.Backend) []backend.TypeName {
 		return nil
 	}
 	return namer.TypeNames()
+}
+
+// docTypes returns the doc types the backend holds, or none when it holds no docs.
+func docTypes(store backend.Backend) []string {
+	docStore, hasDocs := store.(backend.DocStore)
+	if !hasDocs {
+		return nil
+	}
+	return docStore.DocTypes()
 }

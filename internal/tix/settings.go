@@ -46,9 +46,8 @@ const (
 	usageIndent               = "  "
 	usageHeading              = "usage:\n"
 
-	typeNamesLegend        = "default|project: "
-	typeNamesHintSeparator = ", "
-	typeNameSeparator      = "|"
+	typeChoicesSeparator = ", "
+	typeChoicesWithDocs  = "a ticket type (%s) or a doc type (%s)"
 
 	dependencyPathSeparator = " -> "
 	dependenciesHint        = "change dependencies with tix dep and tix undep"
@@ -129,6 +128,7 @@ var (
 	ErrExpectedOneReference       = errors.New("expected exactly one reference")
 	ErrEmptyBody                  = errors.New("body text is empty")
 	ErrInvalidOption              = errors.New("is invalid")
+	ErrTicketsOnlyOption          = errors.New("takes tickets only, not a doc type")
 	ErrExpectedPair               = errors.New("expected KEY=VALUE")
 	ErrExpectedPairs              = errors.New("expected a ticket or doc reference and at least one KEY=VALUE")
 	ErrUnmetCriteria              = errors.New("has unmet criteria")

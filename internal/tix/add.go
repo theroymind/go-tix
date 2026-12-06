@@ -91,7 +91,7 @@ func runAdd(arguments []string, _ io.Reader, stdout io.Writer) error {
 		}
 		extras = append([]backend.Change{backend.SetFiles{Paths: files}}, extras...)
 	}
-	ticketType, err := resolveType(typeName, store)
+	ticketType, err := resolveType(typeName, store, nil)
 	if err != nil {
 		return err
 	}

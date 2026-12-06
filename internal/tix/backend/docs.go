@@ -19,6 +19,8 @@ type Doc struct {
 type DocStore interface {
 	// ResolveDoc returns the doc id that an exact id or a unique prefix refers to.
 	ResolveDoc(reference string) (string, error)
+	// DocTypes returns the doc types the store holds, sorted.
+	DocTypes() []string
 	// ListDocs returns the docs of one type, or of every type when docType is "".
 	ListDocs(docType string) ([]Doc, error)
 	ReadDoc(id string) (Doc, error)

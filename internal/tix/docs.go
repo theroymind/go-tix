@@ -48,6 +48,12 @@ func runDocs(arguments []string, _ io.Reader, stdout io.Writer) error {
 		return err
 	}
 	docType, _ := parsed.String(optionType)
+	return listDocs(stdout, store, docType, parsed)
+}
+
+// listDocs prints the docs of docType, or of every type when it's "", keeping those with the --status given, as a
+// table or as --json. docs ls and ls --type with a doc type both print through it.
+func listDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
 	docs, err := store.ListDocs(docType)
 	if err != nil {
 		return err

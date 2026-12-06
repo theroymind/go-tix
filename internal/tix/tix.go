@@ -17,7 +17,8 @@ commands:
   path REF               (the absolute path of the file holding the ticket or doc)
   ls [--status S] [--type T] [--tag T] [--parent REF] [--all] [--json]
                          (a table of ID, TYPE, STATUS, PRIORITY when any ticket has one, each of the vault's
-                         list_properties, then TITLE; each child indented under its parent; list is an alias)
+                         list_properties, then TITLE; each child indented under its parent; list is an alias;
+                         a doc type T lists those docs as docs ls does)
   ready [--type T] [--parent REF] [--json]
                          (open tickets with every dependency done, as ls prints them; --parent keeps one feature's)
   start REF...           (status in_progress: being built)

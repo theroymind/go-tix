@@ -221,3 +221,74 @@ func TestDocAdd(t *testing.T) {
 		})
 	}
 }
+
+func TestLsTypeTakesADocType(t *testing.T) {
+	tests := []struct {
+		name          string
+		lsArguments   []string
+		docsArguments []string
+		listedDoc     string
+	}{
+		{"ls --type idea prints the rows docs ls --type idea prints",
+			[]string{"ls", "--type", "idea"}, []string{"docs", "ls", "--type", "idea"}, "enemy-ai"},
+		{"ls --type idea --json prints the JSON docs ls --type idea --json prints",
+			[]string{"ls", "--type", "idea", "--json"}, []string{"docs", "ls", "--type", "idea", "--json"}, "enemy-ai"},
+		{"ls --status filters docs as docs ls --status does",
+			[]string{"ls", "--type", "decision", "--status", "proposed"},
+			[]string{"docs", "ls", "--type", "decision", "--status", "proposed"}, "turn-order-is-a-wait-counter"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := copyVault(t)
+
+			lsExitCode, lsOutput := run(t, root, tt.lsArguments...)
+			docsExitCode, docsOutput := run(t, root, tt.docsArguments...)
+
+			if lsExitCode != cli.ExitCodeSuccess || docsExitCode != cli.ExitCodeSuccess {
+				t.Fatalf("exit codes = %d and %d; outputs %q and %q", lsExitCode, docsExitCode, lsOutput, docsOutput)
+			}
+			if !strings.Contains(lsOutput, tt.listedDoc) {
+				t.Errorf("ls lacks the doc %q:\n%s", tt.listedDoc, lsOutput)
+			}
+			if lsOutput != docsOutput {
+				t.Errorf("ls printed\n%s\ndocs ls printed\n%s", lsOutput, docsOutput)
+			}
+		})
+	}
+}
+
+func TestLsWithADocTypeRejectsTicketOnlyOptions(t *testing.T) {
+	tests := []struct {
+		name      string
+		arguments []string
+		expected  string
+	}{
+		{"--tag", []string{"ls", "--type", "idea", "--tag", "ai"}, "--tag takes tickets only, not a doc type"},
+		{"--parent", []string{"ls", "--type", "idea", "--parent", "first-fight"}, "--parent takes tickets only, not a doc type"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			exitCode, output := run(t, copyVault(t), tt.arguments...)
+
+			if exitCode != cli.ExitCodeUsage {
+				t.Fatalf("exit code = %d, output %q", exitCode, output)
+			}
+			if !strings.Contains(output, tt.expected) {
+				t.Errorf("output = %q, expected it to contain %q", output, tt.expected)
+			}
+		})
+	}
+}
+
+func TestPlainLsListsNoDocs(t *testing.T) {
+	exitCode, output := run(t, copyVault(t), "ls", "--all")
+
+	if exitCode != cli.ExitCodeSuccess {
+		t.Fatalf("exit code = %d, output %q", exitCode, output)
+	}
+	for _, doc := range []string{"enemy-ai", "enemy-goals", "turn-order-is-a-wait-counter"} {
+		if strings.Contains(output, doc) {
+			t.Errorf("ls lists the doc %q:\n%s", doc, output)
+		}
+	}
+}

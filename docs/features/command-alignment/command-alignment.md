@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in-progress
 summary: One consistent set of tix command names, aliases, short flags and status names.
 created_at: 2026-12-06T19:54:43Z
-updated_at: 2026-12-06T19:56:23Z
+updated_at: 2026-12-06T19:58:41Z
 ---
 
 # Command alignment

@@ -3,9 +3,11 @@ package tix
 import (
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
 	"github.com/theroymind/go-tix/contracts/validation"
+	"github.com/theroymind/go-tix/internal/tix/backend"
 	"github.com/theroymind/railyard-cli"
 )
 
@@ -25,16 +27,20 @@ func runLs(arguments []string, _ io.Reader, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	store, err := openBackend()
+	if err != nil {
+		return err
+	}
+	docTypes := docTypes(store)
+	if docType, exists := parsed.String(optionType); exists && slices.Contains(docTypes, docType) {
+		return lsDocs(stdout, store.(backend.DocStore), docType, parsed)
+	}
 	status, err := parseOption(parsed, optionStatus, ticket.Statuses)
 	if err != nil {
 		return err
 	}
 	tag, _ := parsed.String(optionTag)
-	store, err := openBackend()
-	if err != nil {
-		return err
-	}
-	ticketType, err := parseType(parsed, store)
+	ticketType, err := parseType(parsed, store, docTypes)
 	if err != nil {
 		return err
 	}
@@ -64,6 +70,17 @@ func runLs(arguments []string, _ io.Reader, stdout io.Writer) error {
 	}
 	ordered, depths := nest(listed)
 	return writeTable(stdout, ordered, depths, properties)
+}
+
+// lsDocs lists the docs of docType as docs ls does. --tag and --parent, which only tickets have, are usage errors,
+// and --all changes nothing, since docs ls hides no status.
+func lsDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
+	for _, name := range []string{optionTag, optionParent} {
+		if _, exists := parsed.String(name); exists {
+			return cli.NewUsageError(fmt.Errorf("%s%s %w", longOptionStart, name, ErrTicketsOnlyOption))
+		}
+	}
+	return listDocs(stdout, store, docType, parsed)
 }
 
 // nest orders the tickets as a tree, each child after its parent in the order it was listed, and returns each

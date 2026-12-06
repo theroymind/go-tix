@@ -21,8 +21,11 @@ func TestTypeOptionTakesTheProjectsOwnNames(t *testing.T) {
 			[]string{"enemy-puzzle", "first-fight"}, ""},
 		{"ready --type task takes the shared name", []string{"ready", "--type", "task"}, cli.ExitCodeSuccess,
 			[]string{"weighted-step-choice"}, ""},
-		{"an unknown name lists both vocabularies", []string{"ls", "--type", "milestone"}, cli.ExitCodeUsage, nil,
-			`--type "milestone" is invalid: expected default|project: epic|phase, story, task|task`},
+		{"ls names an unknown type's choices in the vault's names, doc types too", []string{"ls", "--type", "milestone"},
+			cli.ExitCodeUsage, nil,
+			`--type "milestone" is invalid: expected a ticket type (phase, task) or a doc type (decision, idea, spec)`},
+		{"ready names only the ticket types, in the vault's names", []string{"ready", "--type", "milestone"},
+			cli.ExitCodeUsage, nil, `--type "milestone" is invalid: expected phase, task` + "\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

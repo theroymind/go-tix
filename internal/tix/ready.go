@@ -24,7 +24,7 @@ func runReady(arguments []string, _ io.Reader, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	ticketType, err := parseType(parsed, store)
+	ticketType, err := parseType(parsed, store, nil)
 	if err != nil {
 		return err
 	}

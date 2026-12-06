@@ -71,8 +71,12 @@ func (store Store) ResolveDoc(reference string) (string, error) {
 
 // ListDocs returns the docs of docType, or of every type when it is "", in slug order. A type the profile doesn't
 // define fails naming the types it does.
+func (store Store) DocTypes() []string {
+	return slices.Sorted(maps.Keys(store.Profile.Docs))
+}
+
 func (store Store) ListDocs(docType string) ([]backend.Doc, error) {
-	types := slices.Sorted(maps.Keys(store.Profile.Docs))
+	types := store.DocTypes()
 	if docType != "" && !slices.Contains(types, docType) {
 		return nil, unknownType(docType, types)
 	}
