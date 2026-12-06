@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
@@ -58,9 +59,14 @@ func TestProgramDispatch(t *testing.T) {
 // run runs tix in directory and returns its exit code and everything it printed.
 func run(t *testing.T, directory string, arguments ...string) (cli.ExitCode, string) {
 	t.Helper()
+	return runWithStdin(t, directory, "", arguments...)
+}
+
+func runWithStdin(t *testing.T, directory, stdin string, arguments ...string) (cli.ExitCode, string) {
+	t.Helper()
 	t.Chdir(directory)
 	var stdout, stderr bytes.Buffer
-	exitCode := tix.Run(arguments, bytes.NewReader(nil), &stdout, &stderr)
+	exitCode := tix.Run(arguments, strings.NewReader(stdin), &stdout, &stderr)
 	return exitCode, stdout.String() + stderr.String()
 }
 

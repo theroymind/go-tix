@@ -27,6 +27,7 @@ commands:
   set REF KEY=VALUE...   (raw write to a ticket or doc; takes the values the file holds, not the ones ls shows;
                          description=D replaces the text under the description heading or the title)
   unset REF KEY...       (removes each key; refuses a required one, and a ticket's description, its body)
+  body REF [--file PATH] (replaces the ticket's or doc's text after its frontmatter with PATH's, or stdin's)
   dep REF DEPENDENCY_REF...
                          (refuses one that would form a cycle, naming its path)
   undep REF DEPENDENCY_REF...
@@ -74,6 +75,7 @@ var Program = cli.Program{
 		"done":                    runDone,
 		"set":                     runSet,
 		"unset":                   runUnset,
+		"body":                    runBody,
 		"dep":                     runDep,
 		"undep":                   runUndep,
 		"tick":                    runTick,

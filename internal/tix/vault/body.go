@@ -160,6 +160,25 @@ func (note *Note) SetTextUnder(line int, text string) error {
 	return nil
 }
 
+// SetBody replaces everything after the frontmatter with text, set off from the frontmatter by one blank line, or
+// at the top of a note without frontmatter. text's leading blank lines are dropped and it ends with one newline.
+// Each line takes the frontmatter's line ending.
+func (note *Note) SetBody(text string) {
+	ending := ""
+	if usesCarriageReturns(note.head) {
+		ending = carriageReturn
+	}
+	trimmed := strings.Trim(strings.ReplaceAll(text, carriageReturn+"\n", "\n"), "\n")
+	var lines []string
+	if len(note.head) > 0 {
+		lines = append(lines, ending)
+	}
+	for textLine := range strings.SplitSeq(trimmed, "\n") {
+		lines = append(lines, textLine+ending)
+	}
+	note.Body = append(lines, "")
+}
+
 // headingAt returns the level of the heading on Body line index line.
 func (note *Note) headingAt(line int) (int, error) {
 	if line < 0 || line >= len(note.Body) {

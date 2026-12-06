@@ -118,6 +118,45 @@ func TestApply(t *testing.T) {
 	}
 }
 
+func TestApplySetsTheBody(t *testing.T) {
+	const body = "# Golems\n\nNew text.\n\n## Acceptance criteria\n\n- [ ] One.\n"
+	tests := []struct {
+		name        string
+		id          string
+		note        string
+		isDoc       bool
+		frontmatter string
+	}{
+		{"A ticket's body is replaced and its frontmatter kept", "golem-guards", "docs/tasks/golem-guards.md", false,
+			"---\ntype: task\nstatus: todo\nphase: enemy-puzzle\nscope: small\ndepends_on: [weighted-step-choice]\n---\n"},
+		{"A doc's body is replaced and its frontmatter kept", "turn-order-is-a-wait-counter",
+			"docs/decisions/turn-order-is-a-wait-counter.md", true,
+			"---\ntype: decision\nstatus: proposed\ndecided_by:\ndate: \"2026-10-30\"\ntasks: []\n---\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			store, root := copyFixture(t)
+			apply := store.Apply
+			if tt.isDoc {
+				apply = store.(backend.DocStore).ApplyDoc
+			}
+
+			err := apply(tt.id, []backend.Change{backend.SetBody{Text: body}})
+
+			if err != nil {
+				t.Fatalf("apply error = %v", err)
+			}
+			got, err := os.ReadFile(filepath.Join(root, tt.note))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if expected := tt.frontmatter + "\n" + body; string(got) != expected {
+				t.Errorf("note =\n%s\nwant\n%s", got, expected)
+			}
+		})
+	}
+}
+
 func TestApplyWritesATimestampTheNoteHolds(t *testing.T) {
 	store, root := copyFixture(t)
 	path := filepath.Join(root, "docs/tasks/golem-guards.md")

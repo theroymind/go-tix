@@ -65,7 +65,7 @@ type TypeName struct {
 }
 
 // Change is one edit Apply makes to a ticket: SetField, RemoveField, CheckCriterion, UncheckCriterion, SetCriterion,
-// AddCriterion or SetFiles.
+// AddCriterion, SetFiles or SetBody.
 type Change interface {
 	isChange()
 }
@@ -103,6 +103,12 @@ type AddCriterion struct {
 	Text string
 }
 
+// SetBody replaces everything in a ticket's or doc's note after its frontmatter with Text, on a backend whose
+// notes have a body.
+type SetBody struct {
+	Text string
+}
+
 // SetFiles replaces the files the ticket lists with Paths, one per item, on a backend that is a FileLister.
 type SetFiles struct {
 	Paths []string
@@ -115,3 +121,4 @@ func (UncheckCriterion) isChange() {}
 func (SetCriterion) isChange()     {}
 func (AddCriterion) isChange()     {}
 func (SetFiles) isChange()         {}
+func (SetBody) isChange()          {}

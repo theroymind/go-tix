@@ -64,6 +64,10 @@ func (store Store) applyChange(notes map[string]ticketNote, found ticketNote, ch
 	if files, isSetFiles := change.(backend.SetFiles); isSetFiles {
 		return store.setFiles(found.note, files.Paths)
 	}
+	if body, isSetBody := change.(backend.SetBody); isSetBody {
+		found.note.SetBody(body.Text)
+		return nil
+	}
 	set, isSetField := change.(backend.SetField)
 	if !isSetField {
 		return store.applyCriterionChange(found.note, change)

@@ -260,6 +260,12 @@ func TestHeadingEdits(t *testing.T) {
 			func(note *Note) error { return note.SetTextUnder(0, "New.\r\nText.\r\n\n") }, "# T\r\n\r\nNew.\r\nText.\r\n\r\n## Next\r\n"},
 		{"SetTextUnder skips a heading in a fence", "# T\n\nOld.\n```\n# x\n```\n\n## Next\n",
 			func(note *Note) error { return note.SetTextUnder(0, "New.") }, "# T\n\nNew.\n\n## Next\n"},
+		{"SetBody replaces everything after the frontmatter, set off by one blank line", "---\na: 1\n---\n\n# T\n\nOld.\n",
+			func(note *Note) error { note.SetBody("\n\n# New\n\nText.\n\n"); return nil }, "---\na: 1\n---\n\n# New\n\nText.\n"},
+		{"SetBody keeps CRLF from the frontmatter", "---\r\na: 1\r\n---\r\n\r\nOld.\r\n",
+			func(note *Note) error { note.SetBody("# New\nText.\r\n"); return nil }, "---\r\na: 1\r\n---\r\n\r\n# New\r\nText.\r\n"},
+		{"SetBody on a note without frontmatter", "Old.\n",
+			func(note *Note) error { note.SetBody("New."); return nil }, "New.\n"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

@@ -136,6 +136,10 @@ func (store Store) applyDocChange(found docNote, change backend.Change) error {
 	if remove, isRemoveField := change.(backend.RemoveField); isRemoveField {
 		return store.removeDocProperty(found, remove.Field)
 	}
+	if body, isSetBody := change.(backend.SetBody); isSetBody {
+		found.note.SetBody(body.Text)
+		return nil
+	}
 	set, isSetField := change.(backend.SetField)
 	if !isSetField {
 		return backend.Unsupported(change, backend.KindVault)

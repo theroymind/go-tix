@@ -127,6 +127,7 @@ var commandAliases = map[string]string{commandAcceptanceCriteria: commandAc, com
 var (
 	ErrExpectedOneTitle           = errors.New("expected exactly one title")
 	ErrExpectedOneReference       = errors.New("expected exactly one reference")
+	ErrEmptyBody                  = errors.New("body text is empty")
 	ErrInvalidOption              = errors.New("is invalid")
 	ErrExpectedPair               = errors.New("expected KEY=VALUE")
 	ErrExpectedPairs              = errors.New("expected a ticket or doc reference and at least one KEY=VALUE")
