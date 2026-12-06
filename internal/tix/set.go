@@ -42,13 +42,15 @@ func runSet(arguments []string, _ io.Reader, _ io.Writer) error {
 
 // pairValue gives a value the type its field holds: a priority is an integer, and a value written as a flow list,
 // such as [a, b], is a list of strings that replaces the field's value; [] is an empty one. A wikilink such as
-// [[slug]] stays text. Tags take only a list. Dependencies and criteria have commands of their own, which check
-// what a raw write can't, so set refuses them. Any other value stays text.
+// [[slug]] stays text. A description is always text. Tags take only a list. Dependencies and criteria have commands
+// of their own, which check what a raw write can't, so set refuses them. Any other value stays text.
 func pairValue(key, value string) (any, error) {
 	isList := isListText(value)
 	switch {
 	case key == ticket.FieldPriority:
 		return parsePriorityText(value)
+	case key == ticket.FieldDescription:
+		return value, nil
 	case key == ticket.FieldDependencies:
 		return nil, fmt.Errorf("%s %w; %s", key, ErrListField, dependenciesHint)
 	case key == ticket.FieldAcceptance:

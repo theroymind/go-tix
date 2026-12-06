@@ -197,6 +197,11 @@ func TestApplyDoc(t *testing.T) {
 		{"A failing change leaves the note as it was",
 			[]backend.Change{backend.SetField{Field: "decided_by", Value: "user"}, backend.SetField{Field: ticket.FieldStatus, Value: "done"}},
 			[2]string{}, vaultstore.ErrUnknownStatus, nil},
+		{"The description replaces the text under the H1, not a property",
+			[]backend.Change{backend.SetField{Field: ticket.FieldDescription, Value: "Speed drains a wait counter."}},
+			[2]string{"\nEach combatant carries a wait counter that its speed drains every tick, and the one that reaches zero first " +
+				"acts. The timeline the client draws is that counter stepped forward on a copy of the world.\n",
+				"\nSpeed drains a wait counter.\n"}, nil, nil},
 		{"The type property is unsupported",
 			[]backend.Change{backend.SetField{Field: "type", Value: "idea"}},
 			[2]string{}, backend.ErrUnsupported, []string{"type"}},

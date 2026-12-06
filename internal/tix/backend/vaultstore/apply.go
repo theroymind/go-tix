@@ -75,6 +75,8 @@ func (store Store) applyChange(notes map[string]ticketNote, found ticketNote, ch
 			return err
 		}
 		return found.note.SetProperty(statusProperty, noteStatus)
+	case set.Field == ticket.FieldDescription:
+		return store.replaceDescription(found.note, set.Value)
 	case set.Field == ticket.FieldDependencies:
 		return setDependencies(found, set.Value)
 	case slices.Contains(backend.TextFields, set.Field):

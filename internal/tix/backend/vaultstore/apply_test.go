@@ -71,6 +71,12 @@ func TestApply(t *testing.T) {
 		{"A ticket can't be its own parent",
 			[]backend.Change{backend.SetField{Field: ticket.FieldParent, Value: "golem-guards"}},
 			[2]string{}, vaultstore.ErrOwnParent, []string{"golem-guards.md"}},
+		{"The description replaces the text under the H1 when the note has no description heading",
+			[]backend.Change{backend.SetField{Field: ticket.FieldDescription, Value: "Golems guard.\nTwo lines."}},
+			[2]string{"\nThe Golem gains a Defend step weighted on Protect_Ally beside its Attack weighted on Finish_Weak, with an " +
+				"Aggressive disposition. It guards itself when no party member is in killing range and no Guard is held, and " +
+				"attacks the lowest-HP member otherwise. Shape in [[enemy-goals]].\n", "\nGolems guard.\nTwo lines.\n"},
+			nil, nil},
 		{"A property the profile maps to a link field is unsupported",
 			[]backend.Change{backend.SetField{Field: "depends_on", Value: "mana"}},
 			[2]string{}, backend.ErrUnsupported, []string{"depends_on", "maps it to " + ticket.FieldDependencies}},

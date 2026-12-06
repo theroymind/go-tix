@@ -12,6 +12,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/theroymind/go-tix/contracts/ticket"
 	"github.com/theroymind/go-tix/internal/tix/backend"
 	"github.com/theroymind/go-tix/internal/tix/vault"
 )
@@ -146,6 +147,8 @@ func (store Store) applyDocChange(found docNote, change backend.Change) error {
 			return err
 		}
 		return found.note.SetProperty(statusProperty, status)
+	case set.Field == ticket.FieldDescription:
+		return store.replaceDescription(found.note, set.Value)
 	case timestampFields[set.Field] && found.note.Property(set.Field) == nil:
 		// Vault notes carry no timestamps; one is written only where the note already keeps it.
 		return nil
@@ -252,7 +255,7 @@ func (store Store) CreateDoc(docType string, value backend.Doc, description stri
 		}
 	}
 	if description != "" {
-		if err := store.setDocDescription(note, description); err != nil {
+		if err := store.replaceDescription(note, description); err != nil {
 			return "", err
 		}
 	}
@@ -270,14 +273,14 @@ func (store Store) CreateDoc(docType string, value backend.Doc, description stri
 	return slug, backend.WriteAtomically(path, rendered)
 }
 
-// setDocDescription writes description where setDescription would, and fails when the note has neither the
+// replaceDescription writes description where setDescription would, and fails when the note has neither the
 // profile's description heading nor an H1 to hold it.
-func (store Store) setDocDescription(note *vault.Note, description string) error {
+func (store Store) replaceDescription(note *vault.Note, description any) error {
 	for _, heading := range note.Headings() {
 		isTitle := heading.Level == titleLevel
 		isDescription := heading.Level > titleLevel && heading.Text == store.Profile.DescriptionHeading
 		if isTitle || isDescription {
-			return setDescription(store.Profile, note, description)
+			return setDescription(store.Profile, note, propertyTextOf(description))
 		}
 	}
 	return noDescriptionHeading(note.Path, store.Profile.DescriptionHeading)

@@ -24,7 +24,8 @@ commands:
   review REF...          (status in_review: built, being reviewed)
   done [--force] REF...  (refuses, changing none, while a criterion other than a hand check is unticked; prints
                          the hand checks it leaves open)
-  set REF KEY=VALUE...   (raw write to a ticket or doc; takes the values the file holds, not the ones ls shows)
+  set REF KEY=VALUE...   (raw write to a ticket or doc; takes the values the file holds, not the ones ls shows;
+                         description=D replaces the text under the description heading or the title)
   unset REF KEY...       (removes each key; refuses a required one, and a ticket's description, its body)
   dep REF DEPENDENCY_REF...
                          (refuses one that would form a cycle, naming its path)

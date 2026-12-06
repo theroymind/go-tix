@@ -28,6 +28,11 @@ func TestSetOnADoc(t *testing.T) {
 		{"Any other key is written as a property",
 			[]string{"set", "turn-order-is-a-wait-counter", "decided_by=user"}, cli.ExitCodeSuccess,
 			[2]string{"decided_by:\n", "decided_by: user\n"}, nil},
+		{"The description replaces the text under the H1",
+			[]string{"set", "turn-order-is-a-wait-counter", "description=Speed drains a wait counter."}, cli.ExitCodeSuccess,
+			[2]string{"\nEach combatant carries a wait counter that its speed drains every tick, and the one that reaches zero first " +
+				"acts. The timeline the client draws is that counter stepped forward on a copy of the world.\n",
+				"\nSpeed drains a wait counter.\n"}, nil},
 		{"A list replaces a doc's list property",
 			[]string{"set", "turn-order-is-a-wait-counter", "tasks=[mana, golem-guards]"}, cli.ExitCodeSuccess,
 			[2]string{"tasks: []\n", "tasks: [mana, golem-guards]\n"}, nil},
