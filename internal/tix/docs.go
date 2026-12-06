@@ -16,11 +16,11 @@ import (
 
 var docSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionJSON, Type: cli.OptionTypeBoolean},
-		{Name: optionType, Type: cli.OptionTypeString},
-		{Name: optionStatus, Type: cli.OptionTypeString},
+		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
+		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
+		{Name: optionStatus, Short: shortStatus, Type: cli.OptionTypeString},
 		{Name: optionSet, Type: cli.OptionTypeString, IsMultiple: true},
-		{Name: optionDescription, Type: cli.OptionTypeString},
+		{Name: optionDescription, Short: shortDescription, Type: cli.OptionTypeString},
 	},
 	AllowsPositionals: true,
 }

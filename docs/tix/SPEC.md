@@ -99,7 +99,7 @@ Any type may be a root ticket (no parent).
 
 ## CLI
 
-Flags come before positional arguments, because Go's `flag` stops at the first non-flag argument. All commands follow the `runX(arguments []string) error` shape from emmerplan.
+Flags come before positional arguments, because Go's `flag` stops at the first non-flag argument. Six options have a one-letter short name, the same in every command: `-t` for `--type`, `-s` for `--status`, `-p` for `--parent`, `-j` for `--json`, `-a` for `--all` and `-d` for `--description`. No other option has one, and short options don't combine, so `-aj` is an unknown option. All commands follow the `runX(arguments []string) error` shape from emmerplan.
 
 | Command | Behavior |
 | --- | --- |

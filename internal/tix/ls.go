@@ -12,12 +12,12 @@ import (
 
 var lsSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionStatus, Type: cli.OptionTypeString},
-		{Name: optionType, Type: cli.OptionTypeString},
+		{Name: optionStatus, Short: shortStatus, Type: cli.OptionTypeString},
+		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
 		{Name: optionTag, Type: cli.OptionTypeString},
-		{Name: optionParent, Type: cli.OptionTypeString},
-		{Name: optionAll, Type: cli.OptionTypeBoolean},
-		{Name: optionJSON, Type: cli.OptionTypeBoolean},
+		{Name: optionParent, Short: shortParent, Type: cli.OptionTypeString},
+		{Name: optionAll, Short: shortAll, Type: cli.OptionTypeBoolean},
+		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
 	},
 }
 

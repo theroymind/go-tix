@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: command-alignment
 scope: small
 review: none
 depends_on: [one-doc-command-with-list-aliases, vault-status-names-in-status, short-option-names-in-railyard-cli]
 summary: Every tix command takes -t, -s, -p, -j, -a and -d for the same options.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T19:56:23Z
+updated_at: 2026-12-06T20:16:11Z
 ---
 
 # Short flags across tix commands
@@ -29,9 +29,9 @@ go-tix moves to the railyard-cli tag with short names, and every command gives t
 
 ## Acceptance criteria
 
-- [ ] go.mod requires the railyard-cli tag that adds short names.
-- [ ] tix list -t idea lists the vault's ideas.
-- [ ] tix ls -s open -p REF prints the same rows as the long form.
-- [ ] tix doc add -t idea -d TEXT TITLE creates the doc with TEXT as its description.
-- [ ] A test fails when one option name has two different short names across commands.
-- [ ] The help and SPEC.md list the six short names once.
+- [x] go.mod requires the railyard-cli tag that adds short names.
+- [x] tix list -t idea lists the vault's ideas.
+- [x] tix ls -s open -p REF prints the same rows as the long form.
+- [x] tix doc add -t idea -d TEXT TITLE creates the doc with TEXT as its description.
+- [x] A test fails when one option name has two different short names across commands.
+- [x] The help and SPEC.md list the six short names once.

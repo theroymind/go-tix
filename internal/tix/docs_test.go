@@ -280,6 +280,10 @@ func TestAliasesPrintWhatTheirCommandPrints(t *testing.T) {
 		{"docs show is doc show", []string{"docs", "show", "enemy-ai"}, []string{"doc", "show", "enemy-ai"}},
 		{"ac list is ac ls", []string{"ac", "list", "weighted-step-choice"}, []string{"ac", "ls", "weighted-step-choice"}},
 		{"ac list takes --open", []string{"ac", "list", "--open", "weighted-step-choice"}, []string{"ac", "ls", "--open", "weighted-step-choice"}},
+		{"list -t idea is ls --type idea", []string{"list", "-t", "idea"}, []string{"ls", "--type", "idea"}},
+		{"ls -s open -p REF is the long form", []string{"ls", "-s", "open", "-p", "first-fight"},
+			[]string{"ls", "--status", "open", "--parent", "first-fight"}},
+		{"ls -a -j is the long form", []string{"ls", "-a", "-j"}, []string{"ls", "--all", "--json"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -298,6 +302,28 @@ func TestAliasesPrintWhatTheirCommandPrints(t *testing.T) {
 				t.Errorf("%v printed\n%s\n%v printed\n%s", tt.alias, aliasOutput, tt.canonical, canonicalOutput)
 			}
 		})
+	}
+}
+
+func TestDocAddTakesShortFlags(t *testing.T) {
+	root := t.TempDir()
+	if exitCode, output := run(t, root, "init", "--prefix", "bs"); exitCode != cli.ExitCodeSuccess {
+		t.Fatalf("tix init exit code = %d, output %q", exitCode, output)
+	}
+	description := "Bosses weigh every step before they take it."
+
+	exitCode, output := run(t, root, "doc", "add", "-t", "idea", "-d", description, "Bosses plan ahead")
+	if exitCode != cli.ExitCodeSuccess {
+		t.Fatalf("exit code = %d, output %q", exitCode, output)
+	}
+	id := strings.TrimSpace(output)
+	exitCode, output = run(t, root, "doc", "show", id)
+
+	if exitCode != cli.ExitCodeSuccess {
+		t.Fatalf("doc show exit code = %d, output %q", exitCode, output)
+	}
+	if !strings.Contains(output, "type: idea\n") || !strings.Contains(output, description) {
+		t.Errorf("the doc lacks its type or description:\n%s", output)
 	}
 }
 

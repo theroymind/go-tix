@@ -17,13 +17,13 @@ import (
 
 var addSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionType, Type: cli.OptionTypeString},
+		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
 		{Name: optionPriority, Type: cli.OptionTypeString},
 		{Name: optionTag, Type: cli.OptionTypeString, IsMultiple: true},
 		{Name: optionAcceptance, Type: cli.OptionTypeString, IsMultiple: true},
-		{Name: optionDescription, Type: cli.OptionTypeString},
+		{Name: optionDescription, Short: shortDescription, Type: cli.OptionTypeString},
 		{Name: optionDraft, Type: cli.OptionTypeBoolean},
-		{Name: optionParent, Type: cli.OptionTypeString},
+		{Name: optionParent, Short: shortParent, Type: cli.OptionTypeString},
 		{Name: optionDependency, Type: cli.OptionTypeString, IsMultiple: true},
 		{Name: optionExternalID, Type: cli.OptionTypeString},
 		{Name: optionExternalURL, Type: cli.OptionTypeString},

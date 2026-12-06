@@ -14,7 +14,7 @@ import (
 )
 
 var markSpecification = cli.Specification{
-	Options:           []cli.Option{{Name: optionAll, Type: cli.OptionTypeBoolean}},
+	Options:           []cli.Option{{Name: optionAll, Short: shortAll, Type: cli.OptionTypeBoolean}},
 	AllowsPositionals: true,
 }
 

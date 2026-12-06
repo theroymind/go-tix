@@ -37,6 +37,14 @@ const (
 	optionFile        = "file"
 	optionWithParent  = "with-parent"
 
+	// The one-letter names of the options every command spells the same; no other option has one.
+	shortType        = "t"
+	shortStatus      = "s"
+	shortParent      = "p"
+	shortJSON        = "j"
+	shortAll         = "a"
+	shortDescription = "d"
+
 	commandAc                 = "ac"
 	commandAcceptanceCriteria = "acceptance-criteria"
 	commandLs                 = "ls"

@@ -61,6 +61,9 @@ A set VALUE written as a list, such as [a, b], replaces the value with that list
 such as [[slug]] stays text. A ref is an id or a unique prefix of one. A TYPE is epic, story or task, or the project's own name for one, such
 as phase. docs is an alias of doc, and list of ls wherever ls is a command or subcommand. The table output is
 the one to read; --json is for a program.
+
+In every command, -t, -s, -p, -j, -a and -d are short for --type, --status, --parent, --json, --all and
+--description; short options don't combine, so -aj is an error.
 `
 
 var Program = cli.Program{
