@@ -1,6 +1,10 @@
 package tix
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/theroymind/railyard-cli"
+)
 
 const (
 	optionPrefix      = "prefix"
@@ -37,14 +41,6 @@ const (
 	optionFile        = "file"
 	optionWithParent  = "with-parent"
 
-	// The one-letter names of the options every command spells the same; no other option has one.
-	shortType        = "t"
-	shortStatus      = "s"
-	shortParent      = "p"
-	shortJSON        = "j"
-	shortAll         = "a"
-	shortDescription = "d"
-
 	commandAc                 = "ac"
 	commandAcceptanceCriteria = "acceptance-criteria"
 	commandLs                 = "ls"
@@ -57,7 +53,7 @@ const (
 	usageIndent               = "  "
 	usageHeading              = "usage:\n"
 
-	typeChoicesSeparator   = ", "
+	choicesSeparator       = ", "
 	typeChoicesWithDocs    = "a ticket type (%s) or a doc type (%s)"
 	statusChoices          = "a ticket status (%s)"
 	statusChoicesWithNames = "a ticket status (%s) or a vault status (%s)"
@@ -135,6 +131,24 @@ const (
 	commitSeparator = ","
 )
 
+// The options every command spells the same, each with the one-letter short name no other option has.
+var (
+	typeOption        = cli.Option{Name: optionType, Short: "t", Type: cli.OptionTypeString}
+	statusOption      = cli.Option{Name: optionStatus, Short: "s", Type: cli.OptionTypeString}
+	parentOption      = cli.Option{Name: optionParent, Short: "p", Type: cli.OptionTypeString}
+	jsonOption        = cli.Option{Name: optionJSON, Short: "j", Type: cli.OptionTypeBoolean}
+	allOption         = cli.Option{Name: optionAll, Short: "a", Type: cli.OptionTypeBoolean}
+	descriptionOption = cli.Option{Name: optionDescription, Short: "d", Type: cli.OptionTypeString}
+)
+
+// docOptionsNotTaken lists, for each doc subcommand, the options of doc it refuses, so none is dropped unread. add
+// keeps --json, which it took before doc ls joined doc.
+var docOptionsNotTaken = map[string][]string{
+	subcommandLs:   {optionSet, optionDescription},
+	subcommandShow: {optionType, optionStatus, optionSet, optionDescription},
+	subcommandAdd:  {optionStatus},
+}
+
 // commandAliases maps each alias Program registers to the command it runs, whose usage it shares.
 var commandAliases = map[string]string{commandAcceptanceCriteria: commandAc, commandList: commandLs, commandDocs: commandDoc}
 
@@ -145,6 +159,7 @@ var (
 	ErrInvalidOption              = errors.New("is invalid")
 	ErrAmbiguousStatus            = errors.New("stands for more than one status")
 	ErrTicketsOnlyOption          = errors.New("takes tickets only, not a doc type")
+	ErrOptionNotTaken             = errors.New("is not an option of")
 	ErrExpectedPair               = errors.New("expected KEY=VALUE")
 	ErrExpectedPairs              = errors.New("expected a ticket or doc reference and at least one KEY=VALUE")
 	ErrUnmetCriteria              = errors.New("has unmet criteria")

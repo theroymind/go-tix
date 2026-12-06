@@ -11,7 +11,7 @@ import (
 )
 
 var lintSpecification = cli.Specification{
-	Options:           []cli.Option{{Name: optionAll, Short: shortAll, Type: cli.OptionTypeBoolean}},
+	Options:           []cli.Option{allOption},
 	AllowsPositionals: true,
 }
 

@@ -87,7 +87,7 @@ func parseStatus(parsed cli.Arguments, store backend.Backend, ticketType ticket.
 	case 1:
 		return ticket.Status(matches[0]), nil
 	default:
-		return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: %s; %s", longOptionStart, optionStatus, value, ErrAmbiguousStatus, strings.Join(matches, typeChoicesSeparator), ambiguousStatusHint))
+		return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: %s; %s", longOptionStart, optionStatus, value, ErrAmbiguousStatus, strings.Join(matches, choicesSeparator), ambiguousStatusHint))
 	}
 }
 
@@ -114,7 +114,7 @@ func statusChoicesOf(names []backend.StatusName) string {
 	for _, status := range ticket.Statuses {
 		statuses = append(statuses, string(status))
 	}
-	canonical := strings.Join(statuses, typeChoicesSeparator)
+	canonical := strings.Join(statuses, choicesSeparator)
 	if len(names) == 0 {
 		return fmt.Sprintf(statusChoices, canonical)
 	}
@@ -123,5 +123,5 @@ func statusChoicesOf(names []backend.StatusName) string {
 		named = append(named, name.Name)
 	}
 	named = slices.Compact(slices.Sorted(slices.Values(named)))
-	return fmt.Sprintf(statusChoicesWithNames, canonical, strings.Join(named, typeChoicesSeparator))
+	return fmt.Sprintf(statusChoicesWithNames, canonical, strings.Join(named, choicesSeparator))
 }

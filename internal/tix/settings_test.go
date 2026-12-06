@@ -15,26 +15,23 @@ var specifications = map[string]cli.Specification{
 }
 
 func TestShortNamesMeanOneOptionEverywhere(t *testing.T) {
-	shortByName := map[string]string{}
+	shared := map[string]cli.Option{}
+	for _, option := range []cli.Option{typeOption, statusOption, parentOption, jsonOption, allOption, descriptionOption} {
+		shared[option.Name] = option
+	}
 	nameByShort := map[string]string{}
 	for command, specification := range specifications {
 		for _, option := range specification.Options {
+			if want, isShared := shared[option.Name]; isShared && option.Short != want.Short {
+				t.Errorf("%s: --%s has short name %q, expected %q", command, option.Name, option.Short, want.Short)
+			}
 			if option.Short == "" {
 				continue
-			}
-			if short, seen := shortByName[option.Name]; seen && short != option.Short {
-				t.Errorf("%s: --%s is -%s here and -%s elsewhere", command, option.Name, option.Short, short)
 			}
 			if name, seen := nameByShort[option.Short]; seen && name != option.Name {
 				t.Errorf("%s: -%s is --%s here and --%s elsewhere", command, option.Short, option.Name, name)
 			}
-			shortByName[option.Name] = option.Short
 			nameByShort[option.Short] = option.Name
-		}
-	}
-	for name := range map[string]bool{optionType: true, optionStatus: true, optionParent: true, optionJSON: true, optionAll: true, optionDescription: true} {
-		if shortByName[name] == "" {
-			t.Errorf("--%s has no short name", name)
 		}
 	}
 }

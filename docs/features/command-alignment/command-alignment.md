@@ -3,7 +3,7 @@ type: feature
 status: in-progress
 summary: One consistent set of tix command names, aliases, short flags and status names.
 created_at: 2026-12-06T19:54:43Z
-updated_at: 2026-12-06T19:58:41Z
+updated_at: 2026-12-06T20:20:43Z
 ---
 
 # Command alignment

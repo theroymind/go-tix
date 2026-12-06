@@ -9,9 +9,9 @@ import (
 
 var readySpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
-		{Name: optionParent, Short: shortParent, Type: cli.OptionTypeString},
-		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
+		typeOption,
+		parentOption,
+		jsonOption,
 	},
 }
 

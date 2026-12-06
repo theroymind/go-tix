@@ -16,11 +16,11 @@ import (
 
 var docSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
-		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
-		{Name: optionStatus, Short: shortStatus, Type: cli.OptionTypeString},
+		jsonOption,
+		typeOption,
+		statusOption,
 		{Name: optionSet, Type: cli.OptionTypeString, IsMultiple: true},
-		{Name: optionDescription, Short: shortDescription, Type: cli.OptionTypeString},
+		descriptionOption,
 	},
 	AllowsPositionals: true,
 }
@@ -55,8 +55,14 @@ func runDoc(arguments []string, _ io.Reader, stdout io.Writer) error {
 		return cli.NewUsageError(ErrExpectedDocSubcommand)
 	}
 	subcommand, rest := parsed.Positionals[0], parsed.Positionals[1:]
+	if subcommand == subcommandList {
+		subcommand = subcommandLs
+	}
+	if name, isGiven := firstGiven(parsed, docOptionsNotTaken[subcommand]...); isGiven {
+		return cli.NewUsageError(fmt.Errorf("%s%s %w doc %s", longOptionStart, name, ErrOptionNotTaken, subcommand))
+	}
 	switch subcommand {
-	case subcommandLs, subcommandList:
+	case subcommandLs:
 		if len(rest) != 0 {
 			return cli.NewUsageError(ErrExpectedDocLs)
 		}
@@ -211,7 +217,7 @@ func checkDocStatus(store backend.DocStore, docType, status string) error {
 	if slices.Contains(statuses, status) {
 		return nil
 	}
-	choices := fmt.Sprintf(docStatusChoices, strings.Join(slices.Compact(slices.Sorted(slices.Values(statuses))), typeChoicesSeparator))
+	choices := fmt.Sprintf(docStatusChoices, strings.Join(slices.Compact(slices.Sorted(slices.Values(statuses))), choicesSeparator))
 	return cli.NewUsageError(fmt.Errorf("%s%s %q %w: expected %s", longOptionStart, optionStatus, status, ErrInvalidOption, choices))
 }
 

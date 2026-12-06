@@ -3,11 +3,11 @@ type: task
 status: done
 feature: command-alignment
 scope: medium
-review: pending
+review: done
 depends_on: [ls-lists-docs-by-doc-type]
 summary: --status takes the vault's own status names, and docs ls checks its status.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T20:13:49Z
+updated_at: 2026-12-06T20:20:43Z
 ---
 
 # Vault status names in --status

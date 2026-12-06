@@ -36,8 +36,8 @@ github.com/muesli/cancelreader v0.2.2 h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELU
 github.com/muesli/cancelreader v0.2.2/go.mod h1:3XuTXfFS2VjM+HTLZY9Ak0l6eUKfijIfMUZ4EgX0QYo=
 github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
 github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
-github.com/theroymind/railyard-cli v0.2.0 h1:zmSjqyWQl08hMlUhR+nje2UmtCe9suHY2N3eePuLUoA=
-github.com/theroymind/railyard-cli v0.2.0/go.mod h1:HR0JGp61RUDipkDbVUgetSL/MluiwpurOuduxsD1stE=
+github.com/theroymind/railyard-cli v0.2.1 h1:41H+1Yb78XJ3GddadlJLfxb9nNPR23Up9g1EcJK3BeQ=
+github.com/theroymind/railyard-cli v0.2.1/go.mod h1:HR0JGp61RUDipkDbVUgetSL/MluiwpurOuduxsD1stE=
 github.com/xo/terminfo v1.0.0 h1:2ZpYzqWzyyytjk3TP6aJVDhkMAkc99/1xKQdA3TDTBY=
 github.com/xo/terminfo v1.0.0/go.mod h1:RbqR21r5mrJuqunuUZ/Dhy/avygyECGrLceyNeo4LiM=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=

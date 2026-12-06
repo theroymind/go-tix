@@ -47,11 +47,11 @@ func typeChoices(names []backend.TypeName, docTypes []string) string {
 			ticketTypes = append(ticketTypes, string(ticketType))
 		}
 	}
-	choices := strings.Join(ticketTypes, typeChoicesSeparator)
+	choices := strings.Join(ticketTypes, choicesSeparator)
 	if len(docTypes) == 0 {
 		return choices
 	}
-	return fmt.Sprintf(typeChoicesWithDocs, choices, strings.Join(docTypes, typeChoicesSeparator))
+	return fmt.Sprintf(typeChoicesWithDocs, choices, strings.Join(docTypes, choicesSeparator))
 }
 
 // typeNames returns the project's own names for the ticket types, or none when the backend has no such names.

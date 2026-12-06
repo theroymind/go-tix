@@ -12,7 +12,7 @@ import (
 
 var showSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
+		jsonOption,
 		{Name: optionWithParent, Type: cli.OptionTypeBoolean},
 	},
 	AllowsPositionals: true,

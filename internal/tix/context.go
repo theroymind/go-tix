@@ -16,7 +16,7 @@ import (
 var contextSpecification = cli.Specification{
 	Options: []cli.Option{
 		{Name: optionDepth, Type: cli.OptionTypeString},
-		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
+		jsonOption,
 	},
 	AllowsPositionals: true,
 }

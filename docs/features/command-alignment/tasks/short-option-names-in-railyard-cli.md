@@ -3,11 +3,11 @@ type: task
 status: done
 feature: command-alignment
 scope: medium
-review: pending
+review: done
 depends_on: []
 summary: railyard-cli's options get one-letter short names, released as a new tag.
 created_at: 2026-12-06T19:55:28Z
-updated_at: 2026-12-06T20:02:42Z
+updated_at: 2026-12-06T20:20:43Z
 ---
 
 # Short option names in railyard-cli

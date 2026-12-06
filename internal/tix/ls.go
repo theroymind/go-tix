@@ -12,12 +12,12 @@ import (
 
 var lsSpecification = cli.Specification{
 	Options: []cli.Option{
-		{Name: optionStatus, Short: shortStatus, Type: cli.OptionTypeString},
-		{Name: optionType, Short: shortType, Type: cli.OptionTypeString},
+		statusOption,
+		typeOption,
 		{Name: optionTag, Type: cli.OptionTypeString},
-		{Name: optionParent, Short: shortParent, Type: cli.OptionTypeString},
-		{Name: optionAll, Short: shortAll, Type: cli.OptionTypeBoolean},
-		{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean},
+		parentOption,
+		allOption,
+		jsonOption,
 	},
 }
 
@@ -74,10 +74,8 @@ func runLs(arguments []string, _ io.Reader, stdout io.Writer) error {
 // lsDocs lists the docs of docType as doc ls does. --tag and --parent, which only tickets have, are usage errors,
 // and --all changes nothing, since doc ls hides no status.
 func lsDocs(stdout io.Writer, store backend.DocStore, docType string, parsed cli.Arguments) error {
-	for _, name := range []string{optionTag, optionParent} {
-		if _, exists := parsed.String(name); exists {
-			return cli.NewUsageError(fmt.Errorf("%s%s %w", longOptionStart, name, ErrTicketsOnlyOption))
-		}
+	if name, isGiven := firstGiven(parsed, optionTag, optionParent); isGiven {
+		return cli.NewUsageError(fmt.Errorf("%s%s %w", longOptionStart, name, ErrTicketsOnlyOption))
 	}
 	return listDocs(stdout, store, docType, parsed)
 }
@@ -119,4 +117,14 @@ func nest(tickets []ticket.Ticket) ([]ticket.Ticket, map[string]int) {
 		visit(row, 0)
 	}
 	return ordered, depths
+}
+
+// firstGiven returns the first of the named options the arguments give, if any.
+func firstGiven(parsed cli.Arguments, names ...string) (string, bool) {
+	for _, name := range names {
+		if _, exists := parsed.String(name); exists || parsed.IsEnabled(name) || len(parsed.Strings(name)) > 0 {
+			return name, true
+		}
+	}
+	return "", false
 }

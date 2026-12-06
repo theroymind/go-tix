@@ -10,7 +10,7 @@ import (
 )
 
 var backlinksSpecification = cli.Specification{
-	Options:           []cli.Option{{Name: optionJSON, Short: shortJSON, Type: cli.OptionTypeBoolean}},
+	Options:           []cli.Option{jsonOption},
 	AllowsPositionals: true,
 }
 

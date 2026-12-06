@@ -3,11 +3,11 @@ type: task
 status: done
 feature: command-alignment
 scope: medium
-review: pending
+review: done
 depends_on: []
 summary: tix ls --type takes a doc type and lists those docs.
 created_at: 2026-12-06T19:55:11Z
-updated_at: 2026-12-06T20:01:54Z
+updated_at: 2026-12-06T20:20:43Z
 ---
 
 # ls lists docs by doc type
