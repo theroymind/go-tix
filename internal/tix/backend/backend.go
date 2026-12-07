@@ -79,7 +79,7 @@ type StatusName struct {
 }
 
 // Change is one edit Apply makes to a ticket: SetField, RemoveField, CheckCriterion, UncheckCriterion, SetCriterion,
-// AddCriterion, SetFiles or SetBody.
+// AddCriterion, RemoveCriterion, SetFiles or SetBody.
 type Change interface {
 	isChange()
 }
@@ -117,6 +117,11 @@ type AddCriterion struct {
 	Text string
 }
 
+// RemoveCriterion deletes the criterion at the 1-based Index, so the ones after it move up a number.
+type RemoveCriterion struct {
+	Index int
+}
+
 // SetBody replaces everything in a ticket's or doc's note after its frontmatter with Text, on a backend whose
 // notes have a body.
 type SetBody struct {
@@ -134,5 +139,6 @@ func (CheckCriterion) isChange()   {}
 func (UncheckCriterion) isChange() {}
 func (SetCriterion) isChange()     {}
 func (AddCriterion) isChange()     {}
+func (RemoveCriterion) isChange()  {}
 func (SetFiles) isChange()         {}
 func (SetBody) isChange()          {}

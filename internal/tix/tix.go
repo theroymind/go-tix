@@ -39,6 +39,9 @@ commands:
   ac ls [--open] REF     (the numbered criteria, or only the unticked ones; acceptance-criteria is ac's long name)
   ac set REF N TEXT
   ac add REF TEXT        (a TEXT starting "Hand check: " makes a criterion only a human checks)
+  ac rm [--force] REF N...
+                         (deletes each criterion N, numbered as before the call; refuses to delete the last one
+                         without --force)
   ac hand                (every unticked hand check, done tickets' too, as ID N TEXT for tick)
   doc ls [--type T] [--status S] [--json]
                          (S must be a status the listed doc types list)

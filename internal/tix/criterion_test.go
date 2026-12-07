@@ -59,6 +59,24 @@ func TestCriterionCommandsOnYAML(t *testing.T) {
 		{"ac add with two texts is a usage error",
 			[]string{"ac", "add", yamlID, "a", "b"}, cli.ExitCodeUsage,
 			[2]string{}, []string{"ac add REF TEXT"}},
+		{"ac rm deletes one criterion",
+			[]string{"ac", "rm", yamlID, "1"}, cli.ExitCodeSuccess,
+			[2]string{first, ""}, nil},
+		{"ac rm past the last criterion names the number and changes nothing",
+			[]string{"ac", "rm", yamlID, "1", "3"}, cli.ExitCodeFailure,
+			[2]string{}, []string{"no criterion 3"}},
+		{"ac rm of the last criteria is refused",
+			[]string{"ac", "rm", yamlID, "1", "2"}, cli.ExitCodeFailure,
+			[2]string{}, []string{"no criteria left", "--force"}},
+		{"ac rm --force deletes the last criteria and the key",
+			[]string{"ac", "rm", "--force", yamlID, "2", "1"}, cli.ExitCodeSuccess,
+			[2]string{"acceptance:\n" + first + second, ""}, nil},
+		{"--force goes only with ac rm",
+			[]string{"ac", "set", "--force", yamlID, "1", "x"}, cli.ExitCodeUsage,
+			[2]string{}, []string{"--force goes only with ac rm"}},
+		{"ac rm without a number is a usage error",
+			[]string{"ac", "rm", yamlID}, cli.ExitCodeUsage,
+			[2]string{}, []string{"expected ac rm REF and at least one"}},
 		{"ac with an unknown subcommand is a usage error",
 			[]string{"ac", "remove", yamlID, "1"}, cli.ExitCodeUsage,
 			[2]string{}, []string{`"remove"`}},
@@ -104,8 +122,11 @@ func TestCriterionCommandsOnYAML(t *testing.T) {
 
 func TestCriterionCommandsOnAVault(t *testing.T) {
 	const (
-		second = "- [ ] The argmax takes the higher score"
-		fourth = "- [ ] A parity test runs the determinism test's scripted fight and asserts every `last_action` matches the pre-change choices, and the roster test still asserts Attack in every profile.\n"
+		first      = "- [x] `scoring_target` returns the `Pick` target for a `Pick` rule and the lowest-stat candidate for a `Weighted_Roll`, tested on both.\n"
+		second     = "- [ ] The argmax takes the higher score"
+		secondRest = ", the earlier step on a tie, and falls through to Attack when every other step is unaffordable or fails `check_command`; each case has a test on a constructed world.\n"
+		third      = "- [ ] Only the winning step draws from the random state, tested by comparing the state after a choice to one draw.\n"
+		fourth     = "- [ ] A parity test runs the determinism test's scripted fight and asserts every `last_action` matches the pre-change choices, and the roster test still asserts Attack in every profile.\n"
 	)
 	tests := []struct {
 		name             string
@@ -123,6 +144,21 @@ func TestCriterionCommandsOnAVault(t *testing.T) {
 		{"ac set replaces only that criterion's text and keeps its box",
 			[]string{"ac", "set", "weighted-step-choice", "4", "Parity holds."}, cli.ExitCodeSuccess,
 			[2]string{fourth, "- [ ] Parity holds.\n"}, nil},
+		{"ac rm deletes only that criterion",
+			[]string{"ac", "rm", "weighted-step-choice", "4"}, cli.ExitCodeSuccess,
+			[2]string{fourth, ""}, nil},
+		{"ac rm takes each number as it was before the call",
+			[]string{"ac", "rm", "weighted-step-choice", "2", "4"}, cli.ExitCodeSuccess,
+			[2]string{second + secondRest + third + fourth, third}, nil},
+		{"ac rm past the last criterion changes nothing",
+			[]string{"ac", "rm", "weighted-step-choice", "2", "5"}, cli.ExitCodeFailure,
+			[2]string{}, []string{"no criterion 5"}},
+		{"ac rm of every criterion is refused",
+			[]string{"ac", "rm", "weighted-step-choice", "1", "2", "3", "4"}, cli.ExitCodeFailure,
+			[2]string{}, []string{"no criteria left"}},
+		{"ac rm --force of every criterion leaves the heading and one blank line",
+			[]string{"ac", "rm", "--force", "weighted-step-choice", "4", "3", "2", "1"}, cli.ExitCodeSuccess,
+			[2]string{first + second + secondRest + third + fourth + "\n", ""}, nil},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

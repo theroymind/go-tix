@@ -35,6 +35,7 @@ const (
 	subcommandList    = "list"
 	subcommandShow    = "show"
 	subcommandHand    = "hand"
+	subcommandRm      = "rm"
 	optionType        = "type"
 	optionOpen        = "open"
 	optionSet         = "set"
@@ -62,7 +63,7 @@ const (
 
 	dependencyPathSeparator = " -> "
 	dependenciesHint        = "change dependencies with tix dep and tix undep"
-	criteriaHint            = "change criteria with tix ac set and tix ac add"
+	criteriaHint            = "change criteria with tix ac set, tix ac add and tix ac rm"
 	listHint                = "write it as a list, such as [a, b]"
 	listStart               = "["
 	listEnd                 = "]"
@@ -171,10 +172,13 @@ var (
 	ErrNotDependency              = errors.New("does not depend on")
 	ErrExpectedNumbers            = errors.New("expected a ticket reference and at least one criterion number")
 	ErrInvalidNumber              = errors.New("is not a criterion number; expected a whole number from 1")
-	ErrExpectedSubcommand         = errors.New("expected ac ls, ac set, ac add or ac hand")
+	ErrExpectedSubcommand         = errors.New("expected ac ls, ac set, ac add, ac rm or ac hand")
 	ErrExpectedHand               = errors.New("expected ac hand, which takes no reference")
 	ErrExpectedLsCriteria         = errors.New("expected ac ls REF")
 	ErrOpenNeedsLs                = errors.New("--open goes only with ac ls")
+	ErrForceNeedsRm               = errors.New("--force goes only with ac rm")
+	ErrExpectedRmCriteria         = errors.New("expected ac rm REF and at least one criterion number")
+	ErrNoCriteriaLeft             = errors.New("would have no criteria left; --force removes the last one")
 	ErrExpectedTicketReferences   = errors.New("expected at least one ticket reference")
 	ErrExpectedNumbersOrAll       = errors.New("expected criterion numbers or --all, not both")
 	ErrCreated                    = errors.New("was created")

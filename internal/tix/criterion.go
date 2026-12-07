@@ -3,6 +3,7 @@ package tix
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -19,7 +20,7 @@ var markSpecification = cli.Specification{
 }
 
 var criterionSpecification = cli.Specification{
-	Options:           []cli.Option{{Name: optionOpen, Type: cli.OptionTypeBoolean}},
+	Options:           []cli.Option{{Name: optionOpen, Type: cli.OptionTypeBoolean}, {Name: optionForce, Type: cli.OptionTypeBoolean}},
 	AllowsPositionals: true,
 }
 
@@ -87,7 +88,7 @@ func markAll(reference string, mark func(index int) backend.Change) error {
 
 // runAc dispatches on its first positional, since cli.Program has no nested commands: ac ls (or list) REF prints the
 // criteria, or with --open only the unticked ones; ac set REF N TEXT replaces a criterion's text, ac add REF
-// TEXT appends one, and ac hand lists every open hand check.
+// TEXT appends one, ac rm REF N... deletes some, and ac hand lists every open hand check.
 func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	parsed, err := cli.Parse(arguments, criterionSpecification)
 	if err != nil {
@@ -102,6 +103,9 @@ func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	}
 	if subcommand != subcommandLs && parsed.IsEnabled(optionOpen) {
 		return cli.NewUsageError(ErrOpenNeedsLs)
+	}
+	if subcommand != subcommandRm && parsed.IsEnabled(optionForce) {
+		return cli.NewUsageError(ErrForceNeedsRm)
 	}
 	switch subcommand {
 	case subcommandLs:
@@ -123,6 +127,11 @@ func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
 			return cli.NewUsageError(ErrExpectedAddCriterion)
 		}
 		return applyToReference(rest[0], []backend.Change{backend.AddCriterion{Text: rest[1]}})
+	case subcommandRm:
+		if len(rest) < 2 {
+			return cli.NewUsageError(ErrExpectedRmCriteria)
+		}
+		return removeCriteria(rest[0], rest[1:], parsed.IsEnabled(optionForce))
 	case subcommandHand:
 		if len(rest) != 0 {
 			return cli.NewUsageError(ErrExpectedHand)
@@ -131,6 +140,47 @@ func runAc(arguments []string, _ io.Reader, stdout io.Writer) error {
 	default:
 		return cli.NewUsageError(fmt.Errorf("%w, got %s", ErrExpectedSubcommand, strconv.Quote(subcommand)))
 	}
+}
+
+// removeCriteria deletes the criteria the numbers name, each number counted before any is deleted, in one write. It
+// changes nothing when a number is past the last criterion, or, unless isForced, when none would be left.
+func removeCriteria(reference string, numbers []string, isForced bool) error {
+	indexes := make([]int, 0, len(numbers))
+	for _, text := range numbers {
+		index, err := parseCriterionNumber(text)
+		if err != nil {
+			return err
+		}
+		indexes = append(indexes, index)
+	}
+	// Deleting from the highest number down leaves each lower one where it was.
+	slices.Sort(indexes)
+	indexes = slices.Compact(indexes)
+	slices.Reverse(indexes)
+	store, err := openBackend()
+	if err != nil {
+		return err
+	}
+	id, err := store.Resolve(reference)
+	if err != nil {
+		return err
+	}
+	removed, err := store.Read(id)
+	if err != nil {
+		return err
+	}
+	if indexes[0] > len(removed.Acceptance) {
+		return backend.NoCriterion(id, indexes[0])
+	}
+	if len(indexes) == len(removed.Acceptance) && !isForced {
+		return fmt.Errorf("%s %w", id, ErrNoCriteriaLeft)
+	}
+	changes := make([]backend.Change, 0, len(indexes)+1)
+	for _, index := range indexes {
+		changes = append(changes, backend.RemoveCriterion{Index: index})
+	}
+	changes = append(changes, backend.SetField{Field: ticket.FieldUpdatedAt, Value: timestamp.Format(time.Now())})
+	return store.Apply(id, changes)
 }
 
 // listCriteria prints each criterion of the ticket the reference names as N. [x] TEXT or N. [ ] TEXT, numbered as

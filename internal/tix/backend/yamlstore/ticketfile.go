@@ -125,6 +125,8 @@ func applyChange(mapping *yaml.Node, change backend.Change, path string) error {
 		return setCriterion(mapping, change, path)
 	case backend.AddCriterion:
 		return addCriterion(mapping, change, path)
+	case backend.RemoveCriterion:
+		return removeCriterion(mapping, change, path)
 	default:
 		return backend.Unsupported(change, backend.KindYAML)
 	}
@@ -200,6 +202,20 @@ func addCriterion(mapping *yaml.Node, change backend.AddCriterion, path string) 
 		var problems validation.Errors
 		problems.Add(ticket.FieldAcceptance, problemNotList)
 		return backend.InvalidFile(path, problems)
+	}
+	return nil
+}
+
+// removeCriterion deletes the criterion; deleting the last one removes the key, as v1 omits an empty list.
+func removeCriterion(mapping *yaml.Node, change backend.RemoveCriterion, path string) error {
+	index := valueIndex(mapping, ticket.FieldAcceptance)
+	if index < 0 || mapping.Content[index].Kind != yaml.SequenceNode || change.Index < 1 || change.Index > len(mapping.Content[index].Content) {
+		return backend.NoCriterion(path, change.Index)
+	}
+	criteria := mapping.Content[index]
+	criteria.Content = slices.Delete(criteria.Content, change.Index-1, change.Index)
+	if len(criteria.Content) == 0 {
+		removeKey(mapping, ticket.FieldAcceptance)
 	}
 	return nil
 }

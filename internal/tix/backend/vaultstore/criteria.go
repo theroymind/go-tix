@@ -27,6 +27,11 @@ func (store Store) applyCriterionChange(note *vault.Note, change backend.Change)
 		return withCriterion(note, boxes, change.Index, func(line int) error { return note.SetCheckboxText(line, change.Text) })
 	case backend.AddCriterion:
 		return addCriterion(note, section, boxes, change.Text)
+	case backend.RemoveCriterion:
+		return withCriterion(note, boxes, change.Index, func(line int) error {
+			removeItem(note, line, section.End)
+			return nil
+		})
 	default:
 		return backend.Unsupported(change, backend.KindVault)
 	}
@@ -105,6 +110,15 @@ func addCriterion(note *vault.Note, section vault.Range, boxes []vault.Checkbox,
 	}
 	note.Body = slices.Insert(note.Body, line, inserted...)
 	return note.SetCheckboxText(line, text)
+}
+
+// removeItem deletes the list item that starts on line start, its wrapped lines included. When that leaves two blank
+// lines together, as deleting a section's only checkbox does, one of them goes too.
+func removeItem(note *vault.Note, start, end int) {
+	note.Body = slices.Delete(note.Body, start, itemEnd(note.Body, start, end))
+	if start > 0 && start < len(note.Body) && isBlank(note.Body[start-1]) && isBlank(note.Body[start]) {
+		note.Body = slices.Delete(note.Body, start, start+1)
+	}
 }
 
 // itemEnd returns the Body index just past the list item that starts on line start: past the lines that wrap onto
