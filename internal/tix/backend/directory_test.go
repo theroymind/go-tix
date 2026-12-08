@@ -3,11 +3,11 @@ package backend
 import (
 	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"testing"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
+	"github.com/theroymind/go-tix/internal/tix/gittest"
 )
 
 func TestFindDirectory(t *testing.T) {
@@ -58,9 +58,6 @@ func TestFindDirectory(t *testing.T) {
 }
 
 func TestFindDirectoryInGitWorktrees(t *testing.T) {
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git is not on PATH")
-	}
 	tests := []struct {
 		name          string
 		setUp         func(t *testing.T, first, linked string) (start, expected string)
@@ -90,7 +87,7 @@ func TestFindDirectoryInGitWorktrees(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			first, linked := gitWorktrees(t)
+			first, linked := gittest.Worktrees(t)
 			start, expected := tt.setUp(t, first, linked)
 
 			got, err := FindDirectory(start)
@@ -102,30 +99,6 @@ func TestFindDirectoryInGitWorktrees(t *testing.T) {
 				t.Errorf("FindDirectory(%q) = %q, want %q", start, got, expected)
 			}
 		})
-	}
-}
-
-// gitWorktrees makes a git repo with one commit and a linked worktree beside it, and returns both worktrees.
-func gitWorktrees(t *testing.T) (first, linked string) {
-	t.Helper()
-	root, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	first = filepath.Join(root, "first")
-	linked = filepath.Join(root, "linked")
-	git(t, root, "init", "--quiet", first)
-	git(t, first, "-c", "user.name=tix", "-c", "user.email=tix@example.com", "commit", "--quiet", "--allow-empty", "-m", "init")
-	git(t, first, "worktree", "add", "--quiet", "-b", "linked", linked)
-	return first, linked
-}
-
-func git(t *testing.T, directory string, arguments ...string) {
-	t.Helper()
-	command := exec.Command("git", arguments...)
-	command.Dir = directory
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v: %s", arguments, err, output)
 	}
 }
 

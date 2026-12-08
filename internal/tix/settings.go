@@ -123,8 +123,6 @@ const (
 	nulSeparator   = 0
 )
 
-var commonDirectoryArguments = []string{"rev-parse", "--git-common-dir"}
-
 var stagedArguments = []string{"diff", "--cached", "--name-status", "--no-renames", "--relative", "-z", "--diff-filter=AM"}
 
 const (

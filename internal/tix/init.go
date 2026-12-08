@@ -39,9 +39,9 @@ func runInit(arguments []string, stdin io.Reader, stdout io.Writer) error {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	var excludePath string
+	var exclusion gitExclusion
 	if parsed.IsEnabled(optionPrivate) {
-		excludePath, err = gitExcludePath(workingDirectory)
+		exclusion, err = findGitExclusion(workingDirectory)
 		if err != nil {
 			return err
 		}
@@ -76,6 +76,11 @@ func runInit(arguments []string, stdin io.Reader, stdout io.Writer) error {
 	if err := backend.Validate(config, configPath); err != nil {
 		return err
 	}
+	if exclusion.path != "" {
+		if err := exclusion.add(excludedDirectories(config)); err != nil {
+			return err
+		}
+	}
 	if config.Vault != nil {
 		if err := starter.WriteTemplates(filepath.Join(workingDirectory, config.Vault.Root)); err != nil {
 			return err
@@ -87,15 +92,6 @@ func runInit(arguments []string, stdin io.Reader, stdout io.Writer) error {
 	if err := backend.WriteConfig(directory, config); err != nil {
 		return err
 	}
-	if excludePath != "" {
-		patterns := []string{ticket.DirectoryName + "/"}
-		if config.Vault != nil {
-			patterns = append(patterns, filepath.ToSlash(filepath.Clean(config.Vault.Root))+"/")
-		}
-		if err := excludeFromGit(excludePath, patterns); err != nil {
-			return err
-		}
-	}
 	if hasPrefix {
 		return nil
 	}
@@ -103,18 +99,45 @@ func runInit(arguments []string, stdin io.Reader, stdout io.Writer) error {
 	return err
 }
 
-// gitExcludePath returns the path of the info/exclude file in the common git folder of the repo holding directory,
-// the file that lists what git ignores in this clone alone.
-func gitExcludePath(directory string) (string, error) {
-	output, err := cli.RunChildIn(directory, gitExecutable, commonDirectoryArguments, nil)
+// gitExclusion is where tix init --private lists the directories git ignores in this clone alone: the info/exclude
+// file of the repo's common git folder, and the path from the worktree's top to the working directory.
+type gitExclusion struct {
+	path   string
+	prefix string
+}
+
+// findGitExclusion finds the exclude file and prefix for directory. Outside a git repo it fails with
+// ErrPrivateNeedsGit.
+func findGitExclusion(directory string) (gitExclusion, error) {
+	commonDirectory, err := backend.GitCommonDirectory(directory)
 	if err != nil {
-		return "", fmt.Errorf("%w: %w", ErrPrivateNeedsGit, err)
+		return gitExclusion{}, fmt.Errorf("%w: %w", ErrPrivateNeedsGit, err)
 	}
-	commonDirectory := strings.TrimSpace(string(output))
-	if !filepath.IsAbs(commonDirectory) {
-		commonDirectory = filepath.Join(directory, commonDirectory)
+	prefix, err := backend.GitPrefix(directory)
+	if err != nil {
+		return gitExclusion{}, fmt.Errorf("%w: %w", ErrPrivateNeedsGit, err)
 	}
-	return filepath.Join(commonDirectory, "info", "exclude"), nil
+	return gitExclusion{path: filepath.Join(commonDirectory, "info", "exclude"), prefix: prefix}, nil
+}
+
+// excludedDirectories returns the directories init writes, relative to the working directory: .tix and, on the
+// vault backend, the vault root.
+func excludedDirectories(config backend.Config) []string {
+	directories := []string{ticket.DirectoryName}
+	if config.Vault != nil {
+		directories = append(directories, config.Vault.Root)
+	}
+	return directories
+}
+
+// add appends to the exclude file a pattern for each directory, anchored at the worktree's top so it names that
+// directory alone, skipping a pattern the file already holds as a line.
+func (exclusion gitExclusion) add(directories []string) error {
+	patterns := make([]string, 0, len(directories))
+	for _, directory := range directories {
+		patterns = append(patterns, "/"+exclusion.prefix+filepath.ToSlash(filepath.Clean(directory))+"/")
+	}
+	return excludeFromGit(exclusion.path, patterns)
 }
 
 // excludeFromGit appends to the exclude file each pattern it doesn't already hold as a line.
@@ -146,7 +169,7 @@ func excludeFromGit(excludePath string, patterns []string) error {
 	if err := os.MkdirAll(filepath.Dir(excludePath), backend.DirectoryPermission); err != nil {
 		return err
 	}
-	file, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	file, err := os.OpenFile(excludePath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, backend.FilePermission)
 	if err != nil {
 		return err
 	}

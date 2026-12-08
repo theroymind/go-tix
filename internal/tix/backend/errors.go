@@ -11,6 +11,7 @@ const matchSeparator = ", "
 
 var (
 	ErrNotInRepository    = errors.New("not in a tix repo (run tix init)")
+	ErrGitFailed          = errors.New("git failed")
 	ErrAlreadyInitialized = errors.New("already exists")
 	ErrNoMatch            = errors.New("no ticket matches")
 	ErrAmbiguous          = errors.New("is ambiguous")

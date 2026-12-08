@@ -3,11 +3,11 @@ type: task
 status: done
 feature: private-vault
 scope: medium
-review: pending
+review: done
 depends_on: []
 summary: With no .tix/ above the current folder, tix uses the .tix/ of the repo's first worktree.
 created_at: 2026-12-08T17:50:18Z
-updated_at: 2026-12-08T17:55:57Z
+updated_at: 2026-12-08T17:58:39Z
 ---
 
 # Find the vault from any worktree

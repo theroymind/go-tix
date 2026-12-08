@@ -24,7 +24,7 @@ func Register(kind Kind, opener Opener) {
 	openers[kind] = opener
 }
 
-// Open finds the .tix directory at or above workingDirectory and opens the backend its config names.
+// Open finds the .tix directory for workingDirectory, as FindDirectory does, and opens the backend its config names.
 func Open(workingDirectory string) (Backend, error) {
 	directory, err := FindDirectory(workingDirectory)
 	if err != nil {
@@ -34,6 +34,11 @@ func Open(workingDirectory string) (Backend, error) {
 	if err != nil {
 		return nil, err
 	}
+	return OpenDirectory(directory, config)
+}
+
+// OpenDirectory opens the backend config names for the .tix directory, already found and read.
+func OpenDirectory(directory string, config Config) (Backend, error) {
 	kind := config.BackendKind()
 	opener, exists := openers[kind]
 	if !exists {

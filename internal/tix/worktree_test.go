@@ -1,18 +1,15 @@
 package tix_test
 
 import (
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/theroymind/go-tix/internal/tix/gittest"
 	"github.com/theroymind/railyard-cli"
 )
 
 func TestCommandsInALinkedWorktreeUseTheFirstWorktreesVault(t *testing.T) {
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git is not on PATH")
-	}
 	tests := []struct {
 		name  string
 		check func(t *testing.T, first, linked, id string)
@@ -40,7 +37,7 @@ func TestCommandsInALinkedWorktreeUseTheFirstWorktreesVault(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			first, linked := gitWorktrees(t)
+			first, linked := gittest.Worktrees(t)
 			if exitCode, output := run(t, first, "init", "--prefix", "tx"); exitCode != cli.ExitCodeSuccess {
 				t.Fatalf("init exit code = %d, output %q", exitCode, output)
 			}
@@ -51,29 +48,5 @@ func TestCommandsInALinkedWorktreeUseTheFirstWorktreesVault(t *testing.T) {
 
 			tt.check(t, first, linked, strings.TrimSpace(output))
 		})
-	}
-}
-
-// gitWorktrees makes a git repo with one commit and a linked worktree beside it, and returns both worktrees.
-func gitWorktrees(t *testing.T) (first, linked string) {
-	t.Helper()
-	root, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	first = filepath.Join(root, "first")
-	linked = filepath.Join(root, "linked")
-	git(t, root, "init", "--quiet", first)
-	git(t, first, "-c", "user.name=tix", "-c", "user.email=tix@example.com", "commit", "--quiet", "--allow-empty", "-m", "init")
-	git(t, first, "worktree", "add", "--quiet", "-b", "linked", linked)
-	return first, linked
-}
-
-func git(t *testing.T, directory string, arguments ...string) {
-	t.Helper()
-	command := exec.Command("git", arguments...)
-	command.Dir = directory
-	if output, err := command.CombinedOutput(); err != nil {
-		t.Fatalf("git %v: %v: %s", arguments, err, output)
 	}
 }

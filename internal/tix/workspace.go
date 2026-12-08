@@ -29,7 +29,7 @@ func openWorkspace() (workspace, error) {
 	if err != nil {
 		return workspace{}, err
 	}
-	store, err := backend.Open(workingDirectory)
+	store, err := backend.OpenDirectory(tixDirectory, config)
 	if err != nil {
 		return workspace{}, err
 	}

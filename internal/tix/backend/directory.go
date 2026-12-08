@@ -2,9 +2,7 @@ package backend
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
-	"strings"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
 )
@@ -43,15 +41,9 @@ func walkUp(directory string) (string, bool) {
 // firstWorktreeDirectory returns the .tix directory of the first worktree of the git repo directory is in.
 // A missing git, a folder outside any repo, or a bare repo finds nothing.
 func firstWorktreeDirectory(directory string) (string, bool) {
-	command := exec.Command("git", "rev-parse", "--git-common-dir")
-	command.Dir = directory
-	output, err := command.Output() // stderr is captured, so git's own complaint stays off the terminal
+	commonDirectory, err := GitCommonDirectory(directory)
 	if err != nil {
 		return "", false
-	}
-	commonDirectory := strings.TrimSpace(string(output))
-	if !filepath.IsAbs(commonDirectory) {
-		commonDirectory = filepath.Join(directory, commonDirectory)
 	}
 	if filepath.Base(commonDirectory) != gitDirectoryName {
 		return "", false

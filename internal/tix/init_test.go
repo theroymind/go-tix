@@ -6,13 +6,14 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/theroymind/go-tix/contracts/ticket"
 	"github.com/theroymind/go-tix/internal/tix"
+	"github.com/theroymind/go-tix/internal/tix/gittest"
 	"github.com/theroymind/railyard-cli"
 )
 
@@ -239,35 +240,48 @@ func TestInitRefusesToOverwriteATemplate(t *testing.T) {
 func TestInitPrivate(t *testing.T) {
 	tests := []struct {
 		name            string
+		subfolder       string
 		existingExclude string
 		arguments       []string
 		expectedExclude string
 	}{
-		{"--private lists .tix/ and the docs directory", "",
-			[]string{"init", "--prefix", "bs", "--private"}, ".tix/\ndocs/\n"},
-		{"--private with --docs lists that directory", "",
-			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, ".tix/\ndocs-local/\n"},
-		{"A line the file already holds is not added again", "# mine\ndocs-local/",
-			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, "# mine\ndocs-local/\n.tix/\n"},
-		{"--private on the YAML backend lists .tix/ alone", "",
-			[]string{"init", "--prefix", "bs", "--backend", "yaml", "--private"}, ".tix/\n"},
-		{"Without --private the file is left unchanged", "# mine\n",
+		{"--private lists .tix/ and the docs directory", "", "",
+			[]string{"init", "--prefix", "bs", "--private"}, "/.tix/\n/docs/\n"},
+		{"--private with --docs lists that directory", "", "",
+			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, "/.tix/\n/docs-local/\n"},
+		{"--private in a subfolder anchors the lines there", "sub", "",
+			[]string{"init", "--prefix", "bs", "--private"}, "/sub/.tix/\n/sub/docs/\n"},
+		{"A line the file already holds is not added again", "", "# mine\n/docs-local/",
+			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, "# mine\n/docs-local/\n/.tix/\n"},
+		{"--private on the YAML backend lists .tix/ alone", "", "",
+			[]string{"init", "--prefix", "bs", "--backend", "yaml", "--private"}, "/.tix/\n"},
+		{"Without --private the file is left unchanged", "", "# mine\n",
 			[]string{"init", "--prefix", "bs"}, "# mine\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			root := gitRepository(t)
+			root := gittest.Repository(t)
 			excludePath := filepath.Join(root, ".git", "info", "exclude")
 			if err := os.WriteFile(excludePath, []byte(tt.existingExclude), 0o644); err != nil {
 				t.Fatal(err)
 			}
 
-			if exitCode, output := run(t, root, tt.arguments...); exitCode != cli.ExitCodeSuccess {
+			directory := filepath.Join(root, tt.subfolder)
+			if err := os.MkdirAll(directory, 0o755); err != nil {
+				t.Fatal(err)
+			}
+
+			if exitCode, output := run(t, directory, tt.arguments...); exitCode != cli.ExitCodeSuccess {
 				t.Fatalf("tix %v exit code = %d, output %q", tt.arguments, exitCode, output)
 			}
 
 			if exclude := readFile(t, excludePath); exclude != tt.expectedExclude {
 				t.Errorf("info/exclude =\n%q\nexpected\n%q", exclude, tt.expectedExclude)
+			}
+			if slices.Contains(tt.arguments, "--private") {
+				if status := gittest.Run(t, root, "status", "--porcelain", "--untracked-files=all"); status != "" {
+					t.Errorf("git status after a private init =\n%s\nexpected nothing", status)
+				}
 			}
 		})
 	}
@@ -289,17 +303,4 @@ func TestInitPrivateOutsideAGitRepoWritesNothing(t *testing.T) {
 	if len(entries) != 0 {
 		t.Errorf("tix init wrote %d entries, expected none", len(entries))
 	}
-}
-
-// gitRepository returns a new git repo in a temporary directory, skipping the test when git is missing.
-func gitRepository(t *testing.T) string {
-	t.Helper()
-	if _, err := exec.LookPath("git"); err != nil {
-		t.Skip("git is not on PATH")
-	}
-	root := t.TempDir()
-	if output, err := exec.Command("git", "-C", root, "init", "-q").CombinedOutput(); err != nil {
-		t.Fatalf("git init: %v: %s", err, output)
-	}
-	return root
 }

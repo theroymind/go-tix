@@ -19,6 +19,7 @@ const (
 	clashMapsTo           = " map to "
 	clashSeparator        = "; "
 	gitDirectoryName      = ".git" // the git folder at the top of a non-bare repo's first worktree
+	gitExecutable         = "git"
 )
 
 const (
@@ -84,3 +85,8 @@ var LinkFields = []string{ticket.FieldDependencies, ticket.FieldParent}
 var TextFields = []string{ticket.FieldExternalID, ticket.FieldExternalURL}
 
 var MappedFields = slices.Concat(LinkFields, TextFields)
+
+var (
+	commonDirectoryArguments = []string{"rev-parse", "--git-common-dir"}
+	prefixArguments          = []string{"rev-parse", "--show-prefix"}
+)
