@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: private-vault
 scope: medium
 review: pending
 depends_on: []
 summary: With no .tix/ above the current folder, tix uses the .tix/ of the repo's first worktree.
 created_at: 2026-12-08T17:50:18Z
-updated_at: 2026-12-08T17:51:47Z
+updated_at: 2026-12-08T17:55:57Z
 ---
 
 # Find the vault from any worktree
@@ -24,9 +24,9 @@ Extend the `.tix/` lookup in `backend.FindDirectory`. The walk up from the curre
 
 ## Acceptance criteria
 
-- [ ] In a linked worktree with no `.tix/`, `tix ls` lists the tickets of the first worktree.
-- [ ] In that worktree, `tix add` writes the note into the vault of the first worktree.
-- [ ] In that worktree, `tix path REF` prints a path under the first worktree.
-- [ ] A `.tix/` found by the walk up wins over the `.tix/` of the first worktree.
-- [ ] With no `.tix/` and no git repo, tix reports `not in a tix repo`, as before.
-- [ ] The spec states the lookup order.
+- [x] In a linked worktree with no `.tix/`, `tix ls` lists the tickets of the first worktree.
+- [x] In that worktree, `tix add` writes the note into the vault of the first worktree.
+- [x] In that worktree, `tix path REF` prints a path under the first worktree.
+- [x] A `.tix/` found by the walk up wins over the `.tix/` of the first worktree.
+- [x] With no `.tix/` and no git repo, tix reports `not in a tix repo`, as before.
+- [x] The spec states the lookup order.

@@ -32,7 +32,11 @@ gofmt -l .                 # must print nothing
   bs-k3f9.yml       one file per ticket, named <id>.yml
 ```
 
-- Commands find `.tix/` by walking up from the working directory, the way git finds `.git`. If none is found, the error is `not in a tix repo (run tix init)`.
+- Commands find `.tix/` in this order:
+  1. Walking up from the working directory, the way git finds `.git`. The nearest `.tix/` wins.
+  2. If the walk finds none and the working directory is in a git worktree, the `.tix/` of the repo's first worktree: the folder holding the common git folder that `git rev-parse --git-common-dir` names. A bare repo has no first worktree, so this step finds nothing there.
+
+  If neither finds one, the error is `not in a tix repo (run tix init)`.
 - Writes are atomic: write `<id>.yml.tmp`, then `os.Rename`.
 - Field order in the file follows the struct order. Empty optional fields are omitted, so diffs stay small.
 

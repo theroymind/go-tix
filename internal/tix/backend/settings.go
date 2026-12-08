@@ -18,6 +18,7 @@ const (
 	fieldSeparator        = "."
 	clashMapsTo           = " map to "
 	clashSeparator        = "; "
+	gitDirectoryName      = ".git" // the git folder at the top of a non-bare repo's first worktree
 )
 
 const (
