@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -233,4 +234,72 @@ func TestInitRefusesToOverwriteATemplate(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(root, ticket.DirectoryName)); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("tix init created .tix after refusing")
 	}
+}
+
+func TestInitPrivate(t *testing.T) {
+	tests := []struct {
+		name            string
+		existingExclude string
+		arguments       []string
+		expectedExclude string
+	}{
+		{"--private lists .tix/ and the docs directory", "",
+			[]string{"init", "--prefix", "bs", "--private"}, ".tix/\ndocs/\n"},
+		{"--private with --docs lists that directory", "",
+			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, ".tix/\ndocs-local/\n"},
+		{"A line the file already holds is not added again", "# mine\ndocs-local/",
+			[]string{"init", "--prefix", "bs", "--docs", "docs-local", "--private"}, "# mine\ndocs-local/\n.tix/\n"},
+		{"--private on the YAML backend lists .tix/ alone", "",
+			[]string{"init", "--prefix", "bs", "--backend", "yaml", "--private"}, ".tix/\n"},
+		{"Without --private the file is left unchanged", "# mine\n",
+			[]string{"init", "--prefix", "bs"}, "# mine\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := gitRepository(t)
+			excludePath := filepath.Join(root, ".git", "info", "exclude")
+			if err := os.WriteFile(excludePath, []byte(tt.existingExclude), 0o644); err != nil {
+				t.Fatal(err)
+			}
+
+			if exitCode, output := run(t, root, tt.arguments...); exitCode != cli.ExitCodeSuccess {
+				t.Fatalf("tix %v exit code = %d, output %q", tt.arguments, exitCode, output)
+			}
+
+			if exclude := readFile(t, excludePath); exclude != tt.expectedExclude {
+				t.Errorf("info/exclude =\n%q\nexpected\n%q", exclude, tt.expectedExclude)
+			}
+		})
+	}
+}
+
+func TestInitPrivateOutsideAGitRepoWritesNothing(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("GIT_CEILING_DIRECTORIES", filepath.Dir(root))
+
+	exitCode, output := run(t, root, "init", "--prefix", "bs", "--private")
+
+	if exitCode != cli.ExitCodeFailure || !strings.Contains(output, "needs a git repo") {
+		t.Fatalf("exit code = %d, output %q; expected a failure saying --private needs a git repo", exitCode, output)
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Errorf("tix init wrote %d entries, expected none", len(entries))
+	}
+}
+
+// gitRepository returns a new git repo in a temporary directory, skipping the test when git is missing.
+func gitRepository(t *testing.T) string {
+	t.Helper()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not on PATH")
+	}
+	root := t.TempDir()
+	if output, err := exec.Command("git", "-C", root, "init", "-q").CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v: %s", err, output)
+	}
+	return root
 }

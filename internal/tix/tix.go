@@ -7,8 +7,9 @@ import "github.com/theroymind/railyard-cli"
 const usage = `usage: tix <command> [arguments]
 
 commands:
-  init [--prefix PREFIX] [--backend vault|yaml] [--docs DIR]
-                         (a starter vault by default; without --prefix, asks for each setting)
+  init [--prefix PREFIX] [--backend vault|yaml] [--docs DIR] [--private]
+                         (a starter vault by default; without --prefix, asks for each setting;
+                         --private lists .tix/ and the docs directory in the repo's info/exclude)
   add --type TYPE [--parent REF] [--priority N] [--tag T]... [--dependency REF]... [--acceptance A]... [--description D] [--file PATH]... [--set KEY=VALUE]... [--external-id ID] [--external-url URL] [--draft] TITLE
                          (prints the new id; --file lists a path under the files section, --set writes as set does)
   show REF [--with-parent] [--json]

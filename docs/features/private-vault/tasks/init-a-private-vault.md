@@ -1,13 +1,13 @@
 ---
 type: task
-status: todo
+status: done
 feature: private-vault
 scope: small
 review: none
 depends_on: []
 summary: tix init --private lists .tix/ and the vault folder in the repo's info/exclude.
 created_at: 2026-12-08T17:50:18Z
-updated_at: 2026-12-08T17:51:47Z
+updated_at: 2026-12-08T17:54:55Z
 ---
 
 # Init a private vault
@@ -25,9 +25,9 @@ Add option `--private` to `tix init`. It appends `.tix/` and the vault root to t
 
 ## Acceptance criteria
 
-- [ ] `tix init --private` adds the line `.tix/` to the repo's `info/exclude` file.
-- [ ] `tix init --private --docs docs-local` adds the line `docs-local/` to the same file.
-- [ ] A line that the file already holds is not added again.
-- [ ] Outside a git repo, `tix init --private` fails with a message before it writes a file.
-- [ ] `tix init` without `--private` leaves `info/exclude` unchanged.
-- [ ] `tix help init` and the spec list `--private`.
+- [x] `tix init --private` adds the line `.tix/` to the repo's `info/exclude` file.
+- [x] `tix init --private --docs docs-local` adds the line `docs-local/` to the same file.
+- [x] A line that the file already holds is not added again.
+- [x] Outside a git repo, `tix init --private` fails with a message before it writes a file.
+- [x] `tix init` without `--private` leaves `info/exclude` unchanged.
+- [x] `tix help init` and the spec list `--private`.

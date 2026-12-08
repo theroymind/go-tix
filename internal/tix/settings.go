@@ -10,6 +10,7 @@ const (
 	optionPrefix      = "prefix"
 	optionBackend     = "backend"
 	optionDocs        = "docs"
+	optionPrivate     = "private"
 	optionPriority    = "priority"
 	optionTag         = "tag"
 	optionAcceptance  = "acceptance"
@@ -122,6 +123,8 @@ const (
 	nulSeparator   = 0
 )
 
+var commonDirectoryArguments = []string{"rev-parse", "--git-common-dir"}
+
 var stagedArguments = []string{"diff", "--cached", "--name-status", "--no-renames", "--relative", "-z", "--diff-filter=AM"}
 
 const (
@@ -196,6 +199,7 @@ var (
 	ErrSetupEnded                 = errors.New("input ended before setup finished")
 	ErrPrefixMismatch             = errors.New("is not a prefix; expected one matching")
 	ErrDocsDirectoryNotLocal      = errors.New("is not a directory inside this one")
+	ErrPrivateNeedsGit            = errors.New("--private lists the vault in git's info/exclude, so it needs a git repo")
 	ErrDocsNeedsVault             = errors.New("--docs sets the vault's directory, so it needs --backend vault")
 	ErrExpectedReferencesOrAll    = errors.New("expected note references or --all, not both")
 	ErrNoLint                     = errors.New("the backend has no notes to lint")
