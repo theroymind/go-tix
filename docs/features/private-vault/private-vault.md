@@ -1,9 +1,9 @@
 ---
 type: feature
-status: todo
+status: in-progress
 summary: A vault that git ignores and every worktree of the repo reaches, for repos whose team must not see the notes.
 created_at: 2026-12-08T17:50:18Z
-updated_at: 2026-12-08T17:51:47Z
+updated_at: 2026-12-08T17:58:55Z
 ---
 
 # Private vault
