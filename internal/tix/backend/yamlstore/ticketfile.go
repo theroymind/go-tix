@@ -40,6 +40,9 @@ func checkTicket(document *yaml.Node) (ticket.Ticket, error) {
 	if err := validation.RequireFields(requiredFields, hasValue(decoded)); err != nil {
 		return ticket.Ticket{}, err
 	}
+	if decoded.Type == ticket.TypeStory {
+		decoded.Type = ticket.TypeFeature
+	}
 	return decoded, decoded.Validate()
 }
 
@@ -61,6 +64,10 @@ func hasValue(decoded ticket.Ticket) func(field string) bool {
 }
 
 func SerializeTicket(value ticket.Ticket) ([]byte, error) {
+	// Preserve the v1 YAML format for existing readers.
+	if value.Type == ticket.TypeFeature {
+		value.Type = ticket.TypeStory
+	}
 	text, err := backend.EncodeYAML(value)
 	if err != nil {
 		return nil, err

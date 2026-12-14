@@ -19,6 +19,7 @@ var templates embed.FS
 
 const (
 	templateDirectory      = "templates"
+	epicNoteType           = "epic"
 	featureNoteType        = "feature"
 	taskNoteType           = "task"
 	ideaNoteType           = "idea"
@@ -52,7 +53,7 @@ var taskBannedWords = []string{
 // ErrTemplateExists reports a template file already in the vault, which tix init won't overwrite.
 var ErrTemplateExists = errors.New("already exists")
 
-// Profile returns the default vault profile rooted at root: features and tasks as tickets, ideas as docs, each
+// Profile returns the default vault profile rooted at root: epics, features and tasks as tickets, ideas as docs, each
 // started from its template. Each feature gets a directory under features/ with its tasks in a tasks/ directory
 // inside it, a task with no feature goes under features/uncategorized/, and ideas go in ideas/. Tasks carry wording
 // rules: three to seven criteria of at most twenty words each, and no vague words.
@@ -64,7 +65,8 @@ func Profile(root string) backend.Profile {
 		noteStatusInReview:   ticket.StatusInReview,
 		noteStatusDone:       ticket.StatusCompleted,
 	}
-	feature := backend.TicketMapping{TicketType: ticket.TypeEpic, Statuses: statuses}
+	epic := backend.TicketMapping{TicketType: ticket.TypeEpic, Statuses: statuses}
+	feature := backend.TicketMapping{TicketType: ticket.TypeFeature, Statuses: statuses, Fields: map[string]string{epicNoteType: ticket.FieldParent}}
 	task := backend.TicketMapping{
 		TicketType: ticket.TypeTask,
 		Statuses:   statuses,
@@ -78,18 +80,24 @@ func Profile(root string) backend.Profile {
 	return backend.Profile{
 		Root:            root,
 		TypeProperty:    backend.DefaultTypeProperty,
-		Tickets:         map[string]backend.TicketMapping{featureNoteType: feature, taskNoteType: task},
+		Tickets:         map[string]backend.TicketMapping{epicNoteType: epic, featureNoteType: feature, taskNoteType: task},
 		Docs:            map[string]backend.DocMapping{ideaNoteType: idea},
 		CriteriaHeading: backend.DefaultCriteriaHeading,
 		TicketTemplates: map[string]string{
+			epicNoteType:    templatePath(epicNoteType),
 			featureNoteType: templatePath(featureNoteType),
 			taskNoteType:    templatePath(taskNoteType),
 		},
-		TicketDirectories:      map[string]string{featureNoteType: featureDirectory, taskNoteType: taskDirectory},
+		TicketDirectories: map[string]string{
+			epicNoteType:    "epics/" + backend.PlaceholderSlug,
+			featureNoteType: featureDirectory,
+			taskNoteType:    taskDirectory,
+		},
 		UncategorizedDirectory: uncategorizedDirectory,
 		FilesHeading:           filesHeading,
 		ListProperties:         []string{propertyScope, propertyReview},
 		RequiredSections: map[string][]string{
+			epicNoteType:    {backend.DefaultDescriptionHeading, backend.DefaultCriteriaHeading},
 			featureNoteType: {backend.DefaultDescriptionHeading, backend.DefaultCriteriaHeading},
 			taskNoteType:    {backend.DefaultDescriptionHeading, filesHeading, backend.DefaultCriteriaHeading},
 		},

@@ -18,6 +18,26 @@ tix show "$id"
 tix done "$id"
 ```
 
+## Epic → feature → task
+
+Use the same hierarchy in a new vault or YAML repository.
+
+```bash
+epic=$(tix add --type epic "Sprite review")
+feature=$(tix add --type feature --parent "$epic" "Compare directions")
+tix add --type task --parent "$feature" "Show adjacent views"
+tix ls --all
+tix ready --type task --parent "$feature"
+```
+
+A feature can stand alone. Parent links group tickets. Use dependencies to order work.
+The CLI accepts the legacy name `story` and keeps that spelling in v1 YAML files.
+
+Existing vaults keep their configured mappings. To upgrade an older starter vault, compare its config with a fresh vault.
+Copy the epic mapping, directory, template and required sections. Set the feature mapping to `ticket_type: feature` with `fields: {epic: parent}`.
+Keep existing feature IDs and directories. Add an `epic` parent only to features you want to group.
+Verify with `tix ls --all` and `tix lint --all`.
+
 ## Sketch
 
 `sketch` is a terminal file explorer for roughing out a feature before it's built. To plan a file, drop a note beside it named after it with `.sketch.md` added: `src/composables/useOrbit.ts.sketch.md` plans `src/composables/useOrbit.ts`. A note for a file that doesn't exist yet shows in the tree as a `+` ghost node, and an existing file with a note shows as `~`.

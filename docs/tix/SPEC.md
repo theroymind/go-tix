@@ -63,7 +63,7 @@ updated_at: 2026-10-14T21:00:00-04:00
 | --- | --- |
 | `id` | `<prefix>-<4 chars>`. The chars come from the ID characters `0123456789abcdefghjkmnpqrstvwxyz` (lowercase, no `i l o u`). |
 | `title` | Required and non-empty after trimming. |
-| `type` | Required: `epic`, `story` or `task`. |
+| `type` | Required: `epic`, `feature` or `task`. V1 YAML files store a feature as `story` for compatibility. |
 | `status` | `draft`, `open`, `in_progress`, `in_review`, `completed` or `canceled` (in `contracts/ticket/status.go`). `in_review` is a Railyard extension, not in v1: built and being reviewed. Like `in_progress` it's neither ready nor resolved. |
 | `priority` | An integer from 0 (highest) to 3. Defaults to 2. |
 | `tags` | Optional list of strings. |
@@ -78,8 +78,8 @@ updated_at: 2026-10-14T21:00:00-04:00
 
 | Parent type | Allowed child type |
 | --- | --- |
-| `epic` | `story` |
-| `story` | `task` |
+| `epic` | `feature` |
+| `feature` | `task` |
 | `task` | `task` (a subtask is a task whose parent is a task, at any depth) |
 
 Any type may be a root ticket (no parent).
@@ -157,7 +157,7 @@ These commands and rules are Railyard's, beyond v1. Files they write still match
 
 ## Writing tickets
 
-`tix init` sets up a starter vault: `feature` notes as epics, each in its own `features/<feature>/` directory, `task` notes as tasks in that feature's `tasks/` directory, with `feature` as the parent and `depends_on` as the dependencies, and `idea` docs in `ideas/`. Feature and task notes say `status: todo`, `in-progress`, `in-review` or `done`, for `open`, `in_progress`, `in_review` and `completed`. A task with no feature goes in `features/uncategorized/tasks/`. Each starts from a template that init writes into `<root>/templates/`, refusing before it writes anything when one is already there. The templates' source is `internal/tix/starter/templates/`. The profile sets `files_heading: Files` and `list_properties: [scope, review]`, requires the sections below, and gives tasks `wording` rules: three to seven criteria of at most twenty words each, and none of `should`, `properly`, `correctly`, `appropriate`, `appropriately`, `robust`, `various`, `etc`, `as needed` or `if possible`. The wording rules borrow from ASD-STE100 Simplified Technical English: one meaning per word and one check per sentence, so the agent building a task reads what the planner meant. Edit `.tix/config.yml` and the templates to fit the project. Each part of a ticket has one job, and nothing says twice what another part already says.
+`tix init` sets up a starter vault with `epic` notes in `epics/<epic>/` and `feature` notes with an optional `epic` parent, each in its own `features/<feature>/` directory, `task` notes as tasks in that feature's `tasks/` directory, with `feature` as the parent and `depends_on` as the dependencies, and `idea` docs in `ideas/`. Epic, feature and task notes say `status: todo`, `in-progress`, `in-review` or `done`, for `open`, `in_progress`, `in_review` and `completed`. A task with no feature goes in `features/uncategorized/tasks/`. Each starts from a template that init writes into `<root>/templates/`, refusing before it writes anything when one is already there. The templates' source is `internal/tix/starter/templates/`. The profile sets `files_heading: Files` and `list_properties: [scope, review]`, requires the sections below, and gives tasks `wording` rules: three to seven criteria of at most twenty words each, and none of `should`, `properly`, `correctly`, `appropriate`, `appropriately`, `robust`, `various`, `etc`, `as needed` or `if possible`. The wording rules borrow from ASD-STE100 Simplified Technical English: one meaning per word and one check per sentence, so the agent building a task reads what the planner meant. Edit `.tix/config.yml` and the templates to fit the project. Each part of a ticket has one job, and nothing says twice what another part already says.
 
 | Part | Job | Read by |
 | --- | --- | --- |
@@ -192,13 +192,14 @@ type Type string
 
 const (
 	TypeEpic  Type = "epic"
-	TypeStory Type = "story"
+	TypeFeature Type = "feature"
+ TypeStory Type = "story" // legacy YAML
 	TypeTask  Type = "task"
 )
 
 func (ticketType Type) IsValid() bool {
 	switch ticketType {
-	case TypeEpic, TypeStory, TypeTask:
+	case TypeEpic, TypeFeature, TypeStory, TypeTask:
 		return true
 	default:
 		return false
@@ -228,7 +229,7 @@ func (ticketType Type) IsValid() bool {
 
 ## Success Criteria
 
-1. In a temp dir, `tix init --prefix t --backend yaml`, then add an epic → story → task → subtask chain. `tix tree` shows it indented, and `tix add --type task --parent <epic>` is rejected.
+1. In a temp dir, `tix init --prefix t --backend yaml`, then add an epic → feature → task → subtask chain. `tix tree` shows it indented, and `tix add --type task --parent <epic>` is rejected.
 2. Two tasks where B depends on A: `ready` shows A only. After `done A`, it shows B. `dep A B` is rejected as a cycle.
 3. `show`, `start`, `done` and `dep` accept a 2-character reference when it's unique.
 4. A hand-broken file (dangling parent) makes `tix check` exit 1 and name the ticket.

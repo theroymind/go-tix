@@ -13,7 +13,7 @@ One unit of tracked work, stored as `.tix/<id>.yml`.
 _Avoid_: issue, item, card
 
 **Type**:
-A ticket's level in the hierarchy: `epic`, `story` or `task`.
+A ticket's level in the hierarchy: `epic`, `feature` or `task`.
 _Avoid_: kind, category, level
 
 **Status**:

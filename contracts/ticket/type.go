@@ -5,13 +5,15 @@ import "slices"
 type Type string
 
 const (
-	TypeEpic  Type = "epic"
+	TypeEpic    Type = "epic"
+	TypeFeature Type = "feature"
+	// TypeStory is the v1 YAML spelling of a feature.
 	TypeStory Type = "story"
 	TypeTask  Type = "task"
 )
 
-var Types = []Type{TypeEpic, TypeStory, TypeTask}
+var Types = []Type{TypeEpic, TypeFeature, TypeTask}
 
 func (ticketType Type) IsValid() bool {
-	return slices.Contains(Types, ticketType)
+	return ticketType == TypeStory || slices.Contains(Types, ticketType)
 }

@@ -63,23 +63,18 @@ func RunQuiet(directory, name string, arguments []string, stdin io.Reader) ([]by
 	return stdout.Bytes(), nil
 }
 
-// Features returns the ids of the repo's features, the tickets tix lists as epics, done ones included, in tix's
+// Features returns the ids of the repo's features, done ones included, in tix's
 // order. Outside a tix repo there are none.
 func (resolver Resolver) Features() ([]string, error) {
 	if !resolver.IsTixRepo() {
 		return nil, nil
 	}
-	tickets, err := resolver.list()
+	// Let tix resolve the project's feature mapping, including older two-level vaults.
+	tickets, err := resolver.list("--type", string(ticket.TypeFeature))
 	if err != nil {
 		return nil, err
 	}
-	var features []ticket.Ticket
-	for _, value := range tickets {
-		if value.Type == ticket.TypeEpic {
-			features = append(features, value)
-		}
-	}
-	return ids(features), nil
+	return ids(tickets), nil
 }
 
 // Tickets returns the set of every ticket id in the repo, done ones included, from one run of tix ls. Call it

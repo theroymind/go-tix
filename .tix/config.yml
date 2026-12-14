@@ -4,7 +4,7 @@ vault:
   root: docs
   type_property: type
   tickets:
-    feature:
+    epic:
       ticket_type: epic
       statuses:
         done: completed
@@ -12,6 +12,16 @@ vault:
         in-progress: in_progress
         in-review: in_review
         todo: open
+    feature:
+      ticket_type: feature
+      statuses:
+        done: completed
+        draft: draft
+        in-progress: in_progress
+        in-review: in_review
+        todo: open
+      fields:
+        epic: parent
     task:
       ticket_type: task
       statuses:
@@ -31,15 +41,20 @@ vault:
       directory: ideas
   criteria_heading: Acceptance criteria
   ticket_templates:
+    epic: templates/epic.md
     feature: templates/feature.md
     task: templates/task.md
   ticket_directories:
+    epic: epics/{slug}
     feature: features/{slug}
     task: '{parent}/tasks'
   uncategorized_directory: features/uncategorized
   files_heading: Files
   list_properties: [scope, review]
   required_sections:
+    epic:
+      - Description
+      - Acceptance criteria
     feature:
       - Description
       - Acceptance criteria

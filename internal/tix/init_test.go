@@ -23,7 +23,7 @@ vault:
   root: %s
   type_property: type
   tickets:
-    feature:
+    epic:
       ticket_type: epic
       statuses:
         done: completed
@@ -31,6 +31,16 @@ vault:
         in-progress: in_progress
         in-review: in_review
         todo: open
+    feature:
+      ticket_type: feature
+      statuses:
+        done: completed
+        draft: draft
+        in-progress: in_progress
+        in-review: in_review
+        todo: open
+      fields:
+        epic: parent
     task:
       ticket_type: task
       statuses:
@@ -50,15 +60,20 @@ vault:
       directory: ideas
   criteria_heading: Acceptance criteria
   ticket_templates:
+    epic: templates/epic.md
     feature: templates/feature.md
     task: templates/task.md
   ticket_directories:
+    epic: epics/{slug}
     feature: features/{slug}
     task: '{parent}/tasks'
   uncategorized_directory: features/uncategorized
   files_heading: Files
   list_properties: [scope, review]
   required_sections:
+    epic:
+      - Description
+      - Acceptance criteria
     feature:
       - Description
       - Acceptance criteria
@@ -160,7 +175,7 @@ func TestStarterVaultTakesItsFirstNotes(t *testing.T) {
 		arguments    []string
 		expectedPath string
 	}{
-		{[]string{"add", "--type", "epic", "First feature"}, "docs/features/first-feature/first-feature.md"},
+		{[]string{"add", "--type", "feature", "First feature"}, "docs/features/first-feature/first-feature.md"},
 		{[]string{"add", "--type", "task", "--parent", "first-feature", "First task"}, "docs/features/first-feature/tasks/first-task.md"},
 		{[]string{"add", "--type", "task", "Loose task"}, "docs/features/uncategorized/tasks/loose-task.md"},
 		{[]string{"doc", "add", "--type", "idea", "First idea"}, "docs/ideas/first-idea.md"},
@@ -194,7 +209,7 @@ func TestChangingATasksFeatureMovesItsNote(t *testing.T) {
 			root := t.TempDir()
 			commands := [][]string{
 				{"init", "--prefix", "bs"},
-				{"add", "--type", "epic", "Second feature"},
+				{"add", "--type", "feature", "Second feature"},
 				{"add", "--type", "task", "First task"},
 				{"set", "first-task", tt.pair},
 			}
@@ -302,5 +317,35 @@ func TestInitPrivateOutsideAGitRepoWritesNothing(t *testing.T) {
 	}
 	if len(entries) != 0 {
 		t.Errorf("tix init wrote %d entries, expected none", len(entries))
+	}
+}
+
+func TestEpicFeatureTaskVault(t *testing.T) {
+	root := t.TempDir()
+	for _, step := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"init", "--prefix", "ab", "--docs", "notes"}, ""},
+		{[]string{"add", "--type", "epic", "Release one"}, "release-one"},
+		{[]string{"add", "--type", "feature", "--parent", "release-one", "First feature"}, "first-feature"},
+		{[]string{"add", "--type", "task", "--parent", "first-feature", "First task"}, "first-task"},
+		{[]string{"ls", "--parent", "release-one", "--type", "feature"}, "first-feature"},
+		{[]string{"ready", "--parent", "first-feature"}, "first-task"},
+		{[]string{"add", "--type", "feature", "Standalone"}, "standalone"},
+	} {
+		code, output := run(t, root, step.args...)
+		if code != cli.ExitCodeSuccess || !strings.Contains(output, step.want) {
+			t.Fatalf("tix %v = %d, %q, want success containing %q", step.args, code, output, step.want)
+		}
+	}
+	for path, want := range map[string]string{
+		"epics/release-one/release-one.md":           "type: epic",
+		"features/first-feature/first-feature.md":    "epic: release-one",
+		"features/first-feature/tasks/first-task.md": "feature: first-feature",
+	} {
+		if text := readFile(t, filepath.Join(root, "notes", path)); !strings.Contains(text, want) {
+			t.Errorf("%s missing %q in %s", path, want, text)
+		}
 	}
 }

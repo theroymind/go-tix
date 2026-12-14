@@ -22,20 +22,24 @@ func parseType(parsed cli.Arguments, store backend.Backend, docTypes []string) (
 
 // resolveType returns the ticket type value names, as parseType does, and a usage error for any other value.
 func resolveType(value string, store backend.Backend, docTypes []string) (ticket.Type, error) {
-	if ticket.Type(value).IsValid() {
-		return ticket.Type(value), nil
-	}
+	// Older vaults map their feature notes to epics. Respect explicit mappings first.
 	names := typeNames(store)
 	for _, name := range names {
 		if name.Name == value {
 			return name.Type, nil
 		}
 	}
+	if value == string(ticket.TypeStory) {
+		value = string(ticket.TypeFeature)
+	}
+	if ticket.Type(value).IsValid() {
+		return ticket.Type(value), nil
+	}
 	return "", cli.NewUsageError(fmt.Errorf("%s%s %q %w: expected %s", longOptionStart, optionType, value, ErrInvalidOption, typeChoices(names, docTypes)))
 }
 
 // typeChoices lists the types a --type takes, in the project's own names when it has them: `feature, task`, or
-// `epic, story, task` with none. With doc types it names both kinds: `a ticket type (feature, task) or a doc type
+// `epic, feature, task` with none. With doc types it names both kinds: `a ticket type (feature, task) or a doc type
 // (idea, spec)`.
 func typeChoices(names []backend.TypeName, docTypes []string) string {
 	var ticketTypes []string

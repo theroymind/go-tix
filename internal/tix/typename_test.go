@@ -58,7 +58,24 @@ func TestTypeOptionWithoutProjectNames(t *testing.T) {
 	if exitCode != cli.ExitCodeUsage {
 		t.Fatalf("exit code = %d, output %q", exitCode, output)
 	}
-	if expected := `--type "phase" is invalid: expected epic, story, task`; !strings.Contains(output, expected) {
+	if expected := `--type "phase" is invalid: expected epic, feature, task`; !strings.Contains(output, expected) {
 		t.Errorf("output = %q, expected it to contain %q", output, expected)
+	}
+}
+
+func TestYAMLFeatureNames(t *testing.T) {
+	for _, name := range []string{"feature", "story"} {
+		t.Run(name, func(t *testing.T) {
+			root, _ := yamlRepository(t)
+			code, out := run(t, root, "add", "--type", name, "Example feature")
+			if code != cli.ExitCodeSuccess {
+				t.Fatal(out)
+			}
+			id := strings.TrimSpace(out)
+			code, out = run(t, root, "ls", "--type", "feature", "--json")
+			if code != cli.ExitCodeSuccess || !strings.Contains(out, id) || strings.Contains(out, "story") {
+				t.Fatalf("ls: %s", out)
+			}
+		})
 	}
 }
