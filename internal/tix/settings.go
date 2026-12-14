@@ -92,7 +92,10 @@ const (
 	docTableHeader        = "ID	TYPE	STATUS\tTITLE"
 	docTableRow           = "%s\t%s\t%s\t%s\n"
 	tableAbsent           = "-"
-	tableTreeIndent       = "  "
+	treeBranch            = "├─ "
+	treeLastBranch        = "└─ "
+	treeGuide             = "│  "
+	treeGap               = "   "
 	tableMinimumWidth     = 0
 	tableTabWidth         = 0
 	tablePadding          = 2

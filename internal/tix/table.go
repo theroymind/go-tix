@@ -41,8 +41,8 @@ func writeTickets(stdout io.Writer, tickets []ticket.Ticket, properties property
 	return writeTable(stdout, tickets, nil, properties)
 }
 
-// writeTable prints the tickets as writeTickets's table, each ID indented by its depth in depths.
-func writeTable(stdout io.Writer, tickets []ticket.Ticket, depths map[string]int, properties propertyColumns) error {
+// writeTable prints the tickets as writeTickets's table, each ID after its tree prefix in prefixes.
+func writeTable(stdout io.Writer, tickets []ticket.Ticket, prefixes map[string]string, properties propertyColumns) error {
 	showsPriority := hasPriority(tickets)
 	header := []string{tableColumnID, tableColumnType, tableColumnStatus}
 	if showsPriority {
@@ -58,7 +58,7 @@ func writeTable(stdout io.Writer, tickets []ticket.Ticket, depths map[string]int
 		return err
 	}
 	for _, row := range tickets {
-		cells := []string{strings.Repeat(tableTreeIndent, depths[row.ID]) + row.ID, string(row.Type), string(row.Status)}
+		cells := []string{prefixes[row.ID] + row.ID, string(row.Type), string(row.Status)}
 		if showsPriority {
 			cells = append(cells, priorityCell(row.Priority))
 		}
